@@ -54,7 +54,7 @@
     </div>
     <div class="msg" id="msg"></div>
     <form id="form" autocomplete="on">
-      <div class="row"><label>邮箱</label><input id="email" type="email" placeholder="you@example.com" autocomplete="username"></div>
+      <div class="row"><label>手机号</label><input id="phone" type="tel" maxlength="11" inputmode="numeric" placeholder="11 位手机号" autocomplete="username"></div>
       <div class="row"><label>密码</label><input id="password" type="password" maxlength="64" placeholder="至少 6 位" autocomplete="current-password"></div>
       <div class="row hidden" id="nickRow"><label>昵称（可选）</label><input id="nickname" type="text" maxlength="16" placeholder="不填则自动生成"></div>
       <button class="btn" id="submit" type="submit">进入游戏</button>
@@ -101,10 +101,17 @@
 
   $('form').addEventListener('submit', function (e) {
     e.preventDefault();
-    var email = ($('email').value || '').trim();
+    var raw = ($('phone').value || '').trim().replace(/[\s-]/g, '');
     var password = $('password').value || '';
     var nickname = ($('nickname').value || '').trim();
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return show('请输入正确的邮箱');
+    var email;
+    if (raw.indexOf('@') > 0) {
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(raw)) return show('请输入正确的手机号');
+      email = raw;
+    } else {
+      if (!/^1[3-9]\d{9}$/.test(raw)) return show('请输入正确的 11 位手机号');
+      email = raw + '@fgrade.local';   /* 手机号转内部账号，用户无感 */
+    }
     if (password.length < 6) return show('密码至少 6 位');
     var btn = $('submit');
     btn.disabled = true;
@@ -118,7 +125,7 @@
       if (r.error) throw new Error(r.error.message);
       if (mode === 'reg' && !r.data.session) {
         /* 开启了邮箱确认 */
-        show('注册成功！请去邮箱点击确认链接后再登录。', 'ok');
+        show('注册成功，请稍后再登录。', 'ok');
         btn.disabled = false; btn.textContent = '注册并进入';
         return;
       }
@@ -132,8 +139,8 @@
 
   function friendly(m) {
     m = m || '';
-    if (m.indexOf('Invalid login credentials') >= 0) return '邮箱或密码错误';
-    if (m.indexOf('already registered') >= 0 || m.indexOf('already been registered') >= 0) return '该邮箱已注册，请直接登录';
+    if (m.indexOf('Invalid login credentials') >= 0) return '手机号或密码错误';
+    if (m.indexOf('already registered') >= 0 || m.indexOf('already been registered') >= 0) return '该手机号已注册，请直接登录';
     if (m.indexOf('Password should be at least') >= 0) return '密码至少 6 位';
     if (m.indexOf('rate limit') >= 0 || m.indexOf('For security') >= 0) return '操作太频繁，请稍后再试';
     if (m.indexOf('fetch') >= 0 || m.indexOf('network') >= 0) return '网络错误，请检查网络或配置';

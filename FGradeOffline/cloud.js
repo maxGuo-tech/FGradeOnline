@@ -40,6 +40,11 @@
   function maskEmail(email) {
     if (!email) return '';
     var at = email.indexOf('@');
+    /* 手机号注册的内部账号：13800138000@fgrade.local → 138****8000 */
+    if (at > 0 && email.slice(at) === '@fgrade.local') {
+      var p = email.slice(0, at);
+      return /^\d{11}$/.test(p) ? p.slice(0, 3) + '****' + p.slice(-4) : p;
+    }
     if (at <= 1) return email;
     return email.slice(0, 2) + '***' + email.slice(at);
   }
@@ -183,8 +188,9 @@
 
     window.FGRADE_PROFILE = {
       uid: uid, nickname: prof.nickname || '', team: prof.team,
-      email: maskEmail(user.email || '')
+      email: maskEmail(user.email || ''), phone: maskEmail(user.email || '')
     };
+    cacheProfile(window.FGRADE_PROFILE);
 
     /* 4. 拉云端存档（失败就用本地） */
     try {
@@ -238,7 +244,7 @@
       return sb.from('profiles').update({ team: team, nickname: nickname, updated_at: new Date().toISOString() })
         .eq('id', uid).then(function (r) {
           if (r.error) return { ok: false, data: { error: r.error.message } };
-          window.FGRADE_PROFILE = { uid: uid, nickname: nickname, team: team, email: maskEmail(user && user.email || '') };
+          window.FGRADE_PROFILE = { uid: uid, nickname: nickname, team: team, email: maskEmail(user && user.email || ''), phone: maskEmail(user && user.email || '') };
           cacheProfile(window.FGRADE_PROFILE);
           refreshRank();
           return { ok: true, data: window.FGRADE_PROFILE };

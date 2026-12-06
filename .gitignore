@@ -1,0 +1,30 @@
+# 数据与密钥（绝对不要提交）
+server/data/
+server/config.json
+*.db
+*.db-wal
+*.db-shm
+
+# 备份
+**/data.backup-*.js
+prototype/backups/
+
+# 依赖与构建
+node_modules/
+dist/
+.vite/
+
+# 系统
+.DS_Store
+Thumbs.db
+*.log
+
+# 开发/会话/临时产物（不上传）
+会话备份*/
+会话备份_*/
+.dsh-vision-toolkit/
+UI改版预览/
+_sdk/
+*.zstd
+卡牌/
+/杨宗澈卡片详情.png

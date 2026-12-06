@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>1v1 斗牛 · 时机对决</title>
+<style>
+  :root{
+    --bg:#070b14; --panel:#0d1728; --panel2:#111f38; --line:#263a5f;
+    --ink:#eaf0ff; --dim:#8ea4c8; --gold:#ffcf4a; --green:#28d17c;
+    --red:#ff5d5d; --blue:#4d8dff; --orange:#ff8a3d;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+    font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC",system-ui,sans-serif;
+    -webkit-tap-highlight-color:transparent;max-width:100%;overflow-x:hidden}
+  body{min-height:100dvh;background:
+    radial-gradient(900px 500px at 50% -10%,#19345c 0%,transparent 60%),
+    radial-gradient(700px 400px at 50% 110%,#201a10 0%,transparent 60%),var(--bg)}
+  .screen{max-width:560px;margin:0 auto;padding:14px 14px 24px;min-height:100dvh;overflow-x:hidden}
+  h1,.sub{overflow-wrap:anywhere}
+  .brand{font:700 12px/1 "Courier New",monospace;letter-spacing:4px;color:var(--gold)}
+  h1{font-size:26px;line-height:1.15;margin:8px 0 6px}
+  .sub{color:var(--dim);font-size:13px;line-height:1.6;margin:0 0 14px}
+  .card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .pick{background:linear-gradient(180deg,#101e36,#0b1424);border:1px solid var(--line);
+    border-radius:14px;padding:7px;text-align:left;color:inherit;cursor:pointer;
+    transition:.15s;display:flex;flex-direction:column;gap:7px;min-width:0;overflow:hidden}
+  .pick:active{transform:scale(.98)}
+  .pick.sel{outline:3px solid var(--gold);outline-offset:1px;border-color:var(--gold)}
+  .pick-art{aspect-ratio:.72;border-radius:10px;overflow:hidden;background:#0a1220;
+    display:flex;align-items:center;justify-content:center;position:relative;min-width:0}
+  .pick-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+  .pick-art .ph{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:6px;background:linear-gradient(145deg,#231b4a,#12162a);color:#b9a7ff}
+  .pick-art .ph b{font-size:44px;line-height:1}
+  .pick-art .ph span{font-size:10px;color:#8e82c9}
+  .pick-info{display:flex;flex-direction:column;gap:2px;padding:0 2px 2px;min-width:0}
+  .pick-info b{font-size:15px}
+  .pick-info i{font-style:normal;color:var(--gold);font-size:11px;font-weight:700}
+  .pick-info span{color:var(--dim);font-size:10px}
+  .pick-info small{color:#6f86aa;font-size:9px;line-height:1.35;margin-top:2px;display:block;overflow-wrap:anywhere}
+  .diff-row{display:flex;gap:8px;margin:14px 0 10px}
+  .diff{flex:1;padding:10px 6px;border-radius:10px;border:1px solid var(--line);
+    background:#0c1627;color:var(--dim);font-weight:700;font-size:12px;cursor:pointer}
+  .diff.sel{background:#1a2c4c;color:#fff;border-color:var(--blue)}
+  .primary{width:100%;padding:15px;border-radius:12px;border:0;cursor:pointer;
+    background:linear-gradient(180deg,#ffd766,#f0a91e);color:#231600;font-weight:900;font-size:17px;
+    letter-spacing:2px;box-shadow:0 6px 0 #7a5306}
+  .primary:disabled{filter:grayscale(.8);opacity:.5;box-shadow:none}
+  .hint{color:#6f86aa;font-size:11px;line-height:1.6;margin:10px 0 0;text-align:center}
+  .scorebar{display:flex;align-items:center;gap:8px;background:var(--panel);
+    border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-width:0}
+  .scorebar .side{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0;overflow:hidden}
+  .scorebar .side.right{align-items:flex-end;text-align:right}
+  .scorebar .nm{font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .scorebar .sc{font:900 26px/1 "Courier New",monospace;color:var(--gold)}
+  .scorebar .mid{text-align:center;color:var(--dim);font-size:10px;line-height:1.35;min-width:70px}
+  .scorebar .mid span{display:block;font-size:9px;white-space:nowrap}
+  .scorebar .mid em{font-style:normal;color:var(--green);font-weight:800;font-size:17px;display:block;line-height:1.1}
+  .arena{margin:10px 0 0;position:relative}
+  .duelists{display:flex;justify-content:space-between;gap:8px;position:relative;z-index:2;min-width:0}
+  .duel-card{width:86px;flex:0 0 86px;background:#0b1424;border:1px solid var(--line);border-radius:10px;
+    padding:5px;display:flex;flex-direction:column;gap:4px;align-items:center;min-width:0}
+  .duel-card img{width:100%;aspect-ratio:.72;object-fit:contain;display:block;border-radius:6px;background:#0a1220}
+  .duel-card .ph{width:100%;aspect-ratio:.72;border-radius:6px;background:#1a1630;display:flex;
+    align-items:center;justify-content:center;color:#b9a7ff;font-size:30px}
+  .duel-card b{font-size:11px;white-space:nowrap}
+  .duel-card span{font-size:9px;color:var(--dim)}
+  .stam{width:100%;height:4px;background:#1a2942;border-radius:2px;overflow:hidden}
+  .stam i{display:block;height:100%;background:var(--green);width:100%}
+  .court{margin:-34px 0 0;height:168px;border-radius:12px;border:1px solid #3b2a1c;
+    background:
+      linear-gradient(180deg,rgba(0,0,0,.25),transparent 30%),
+      repeating-linear-gradient(90deg,#8a5a2e 0 26px,#7c4f27 26px 52px);
+    position:relative;overflow:hidden}
+  .court:after{content:"";position:absolute;inset:14px;border:2px solid rgba(255,255,255,.55);
+    border-bottom:0}
+  .paint{position:absolute;left:50%;top:14px;width:120px;height:72px;transform:translateX(-50%);
+    background:rgba(20,55,100,.75);border:2px solid rgba(255,255,255,.55);border-top:0}
+  .ft{position:absolute;left:50%;top:86px;width:86px;height:44px;transform:translateX(-50%);
+    border:2px solid rgba(255,255,255,.5);border-radius:50%}
+  .arc{position:absolute;left:50%;top:14px;width:230px;height:150px;transform:translateX(-50%);
+    border:2px solid rgba(255,255,255,.5);border-radius:0 0 50% 50%;border-top:0}
+  .hoop{position:absolute;left:50%;top:6px;transform:translateX(-50%);width:34px;height:16px;
+    border:3px solid #ff6a2a;border-top:0;border-radius:0 0 10px 10px;background:rgba(255,106,42,.15)}
+  .board{position:absolute;left:50%;top:0;transform:translateX(-50%);width:52px;height:5px;background:#e8eef8;border-radius:2px}
+  .ball{position:absolute;left:50%;top:104px;width:14px;height:14px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#ffb05a,#d96714 70%);box-shadow:0 2px 4px rgba(0,0,0,.6);
+    transform:translateX(-50%);transition:left .5s,top .5s}
+  .pos-badge{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);
+    background:rgba(5,10,20,.8);border:1px solid var(--line);border-radius:20px;
+    padding:4px 12px;font-size:10px;color:var(--gold);white-space:nowrap;z-index:3}
+  .statusline{display:flex;align-items:center;justify-content:space-between;gap:8px;
+    margin:8px 0;color:var(--dim);font-size:10px;flex-wrap:wrap}
+  .statusline .pill{background:#0d1728;border:1px solid var(--line);border-radius:20px;padding:5px 9px}
+  .statusline b{color:#fff;font-size:12px}
+  .log{background:#081120;border:1px solid #172742;border-radius:10px;padding:8px 10px;
+    font-size:11px;line-height:1.55;color:#9fb3d4;max-height:86px;overflow:hidden}
+  .log div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .log div:first-child{color:#fff}
+  .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+  .act{padding:12px 10px;border-radius:11px;border:1px solid #2f4a78;cursor:pointer;
+    background:linear-gradient(180deg,#17325a,#0e1e36);color:#fff;text-align:left;
+    display:flex;flex-direction:column;gap:3px}
+  .act b{font-size:14px}
+  .act small{color:#9db8e6;font-size:10px}
+  .act.def{background:linear-gradient(180deg,#3a1e2a,#1d1018);border-color:#6a3446}
+  .act.def small{color:#e3aebc}
+  .footer{display:flex;gap:8px;margin-top:4px}
+  .ghost{flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);background:#0b1526;
+    color:var(--dim);font-weight:700;font-size:12px;cursor:pointer}
+  .ghost:disabled{opacity:.35;cursor:default}
+  .overlay{position:fixed;inset:0;background:rgba(3,6,12,.82);backdrop-filter:blur(4px);
+    display:flex;align-items:center;justify-content:center;padding:16px;z-index:50;overflow:hidden}
+  .overlay[hidden]{display:none}
+  .sheet{width:100%;max-width:480px;background:linear-gradient(180deg,#13233d,#0a1424);
+    border:1px solid #35527f;border-radius:16px;padding:16px;box-shadow:0 20px 60px rgba(0,0,0,.6);
+    max-width:calc(100vw - 32px)}
+  .sheet h2{font-size:19px;margin:0 0 4px}
+  .sheet .small{color:var(--dim);font-size:11px;line-height:1.5}
+  .meter-track{position:relative;height:30px;border-radius:8px;background:#081120;
+    border:2px solid #2b4a7a;overflow:hidden;margin:16px 0 12px}
+  .meter-zone{position:absolute;top:0;bottom:0;left:43.5%;width:13%;background:rgba(255,207,74,.28)}
+  .meter-perfect{position:absolute;top:0;bottom:0;left:48%;width:4%;background:var(--green)}
+  .meter-cursor{position:absolute;top:-3px;bottom:-3px;left:0;width:4px;background:#fff;
+    box-shadow:0 0 10px #fff;transform:translateX(-2px)}
+  .meter-stop{width:100%;padding:14px;border-radius:12px;border:0;background:linear-gradient(180deg,#ffd766,#f0a91e);
+    color:#231600;font-weight:900;font-size:16px;letter-spacing:3px;cursor:pointer;box-shadow:0 5px 0 #7a5306}
+  .result-lines{display:flex;flex-direction:column;gap:4px;margin:10px 0;font-size:12px;max-height:38vh;overflow:auto}
+  .result-lines .ln{display:flex;justify-content:space-between;border-bottom:1px dashed #1c2f4d;padding:3px 0}
+  .result-lines .ln b{color:var(--gold)}
+  .result-lines .ln span{color:#a9bddc}
+  .result-score{font:900 22px/1 "Courier New",monospace;text-align:center;margin:8px 0;color:var(--gold)}
+  .badge{display:inline-block;background:#20182f;border:1px solid #5b3f86;color:#c9b4ff;
+    border-radius:20px;padding:2px 8px;font-size:10px;margin:2px 4px 2px 0}
+  .table{width:100%;border-collapse:collapse;font-size:11px;margin-top:10px}
+  .table th,.table td{padding:5px 4px;border-bottom:1px solid #1c2f4d;text-align:center;color:#a9bddc}
+  .table th{color:#6f86aa;font-weight:600}
+  .table td:first-child,.table th:first-child{text-align:left}
+  @media (max-width:400px){
+    h1{font-size:22px}.duel-card{width:74px}.court{height:150px}
+    .arc{width:200px;height:130px}.statusline{font-size:9px}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="select" class="screen">
+    <div class="brand">F GRADE · 1V1</div>
+    <h1>斗牛 · 时机对决</h1>
+    <p class="sub">半场 1v1，先到 11 分（领先 2 分）。每次进攻同时出攻防，出手/干扰靠时机条；人机对手。</p>
+    <div id="cardGrid" class="card-grid"></div>
+    <div class="diff-row" id="diffRow">
+      <button class="diff" data-diff="easy">简单</button>
+      <button class="diff sel" data-diff="normal">普通</button>
+      <button class="diff" data-diff="hard">困难</button>
+    </div>
+    <button id="startBtn" class="primary" disabled>开始比赛</button>
+    <p class="hint">空格/点击停时机条 · 犯规罚球自动结算 · 12 秒进攻时限 · 每场一次暂停</p>
+  </section>
+
+  <section id="game" class="screen" hidden>
+    <div class="scorebar">
+      <div class="side"><span class="nm" id="pName">你</span><span class="sc" id="pScore">0</span></div>
+      <div class="mid"><span>先到 11 分</span><em id="clock">12</em></div>
+      <div class="side right"><span class="nm" id="aName">AI</span><span class="sc" id="aScore">0</span></div>
+    </div>
+    <div class="arena">
+      <div class="duelists">
+        <div class="duel-card" id="pCard"></div>
+        <div class="duel-card" id="aCard"></div>
+      </div>
+      <div class="court">
+        <div class="board"></div><div class="hoop"></div>
+        <div class="paint"></div><div class="ft"></div><div class="arc"></div>
+        <div class="ball" id="ball"></div>
+        <div class="pos-badge" id="posBadge">你的进攻</div>
+      </div>
+    </div>
+    <div class="statusline">
+      <span class="pill">体力 <b id="pStam">100</b></span>
+      <span class="pill">AI 体力 <b id="aStam">100</b></span>
+      <span class="pill">回合 <b id="turnNo">1</b></span>
+    </div>
+    <div class="log" id="log"></div>
+    <div class="actions" id="actions"></div>
+    <div class="footer">
+      <button class="ghost" id="timeoutBtn">暂停 +30 体力（1 次）</button>
+      <button class="ghost" id="quitBtn">退出</button>
+    </div>
+  </section>
+
+  <section id="over" class="screen" hidden>
+    <div class="brand">FINAL</div>
+    <h1 id="overTitle">比赛结束</h1>
+    <p class="sub" id="overSub"></p>
+    <table class="table" id="overTable"></table>
+    <div style="display:flex;gap:8px;margin-top:14px">
+      <button class="primary" id="rematchBtn">再来一局</button>
+      <button class="ghost" id="changeBtn">换卡</button>
+    </div>
+  </section>
+</div>
+
+<div id="meterOverlay" class="overlay" hidden>
+  <div class="sheet">
+    <h2 id="meterTitle">你的出手</h2>
+    <p class="small" id="meterHint">等光标进入绿色区域，按空格/点击停下。</p>
+    <div class="meter-track">
+      <div class="meter-zone"></div>
+      <div class="meter-perfect"></div>
+      <div class="meter-cursor" id="meterCursor"></div>
+    </div>
+    <button class="meter-stop" id="meterStop">停</button>
+  </div>
+</div>
+
+<div id="resultOverlay" class="overlay" hidden>
+  <div class="sheet">
+    <h2 id="resultTitle"></h2>
+    <p class="small" id="resultSub"></p>
+    <div class="result-lines" id="resultLines"></div>
+    <div class="result-score" id="resultScore"></div>
+    <button class="primary" id="resultContinue">继续</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (s) => document.querySelector(s);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const pct = (v) => (v >= 0 ? '+' : '') + Math.round(v * 100) + '%';
+
+  const CARDS = [
+    { id:'lvh', name:'吕亦寒', pos:'PG / SG', h:'170 cm', img:'../卡牌/吕亦寒卡片详情.png', color:'#4d8dff',
+      r:{inside:117,mid:109,three:113,handle:114,def:91,steal:74,block:69,strength:84,speed:113,ft:99} },
+    { id:'yzc', name:'杨宗澈', pos:'PG / SG', h:'171 cm', img:'../杨宗澈卡片详情.png', color:'#4d8dff',
+      r:{inside:104,mid:125,three:104,handle:118,def:77,steal:93,block:65,strength:70,speed:116,ft:95} },
+    { id:'xqz', name:'许宇哲', pos:'C', h:'182 cm', img:'../卡牌/许宇哲卡片详情.png', color:'#ff8a3d',
+      r:{inside:105,mid:104,three:89,handle:87,def:115,steal:84,block:115,strength:114,speed:72,ft:92} },
+    { id:'yzk', name:'杨喆凯', pos:'SF', h:'162 cm', img:'../卡牌/杨喆凯卡片详情.png', color:'#ff8a3d',
+      r:{inside:106,mid:86,three:75,handle:102,def:80,steal:76,block:63,strength:103,speed:87,ft:80} },
+    { id:'yjl', name:'姚嘉霖', pos:'SG / SF', h:'177 cm', img:'../卡牌/姚嘉霖卡片详情.png', color:'#4d8dff',
+      r:{inside:114,mid:108,three:103,handle:106,def:99,steal:97,block:80,strength:88,speed:117,ft:90} },
+    { id:'wzh', name:'王梓豪', pos:'SF / SG', h:'173 cm', img:'../卡牌/王梓豪卡片详情.png', color:'#ff8a3d',
+      r:{inside:91,mid:110,three:96,handle:100,def:85,steal:83,block:70,strength:80,speed:93,ft:88} },
+      r:{inside:100,mid:100,three:100,handle:100,def:100,steal:100,block:100,strength:100,speed:100,ft:100} },
+  ];
+
+  const ACTIONS = {
+    drive:   { name:'突破上篮', pts:2, base:0.54, rating:'inside' },
+    pullup:  { name:'急停中投', pts:2, base:0.45, rating:'mid' },
+    stepback:{ name:'后撤三分', pts:3, base:0.36, rating:'three' },
+    post:    { name:'背身单打', pts:2, base:0.52, rating:'inside' },
+    fadeaway:{ name:'后仰跳投', pts:2, base:0.40, rating:'mid' },
+  };
+  const DEFS = {
+    tight:  { name:'贴身', foul:0.10 },
+    sag:    { name:'放投', foul:0.02 },
+    contest:{ name:'扑防', foul:0.06 },
+    gamble: { name:'赌博抢断', foul:0.04 },
+  };
+  const MATRIX = {
+    drive:   { tight:0.02, sag:-0.08, contest:0.07, gamble:0.09 },
+    pullup:  { tight:-0.10, sag:0.06, contest:-0.08, gamble:0.06 },
+    stepback:{ tight:0.03, sag:0.03, contest:-0.12, gamble:0.05 },
+    post:    { tight:0.04, sag:-0.03, contest:0.02, gamble:0.06 },
+    fadeaway:{ tight:0.02, sag:0.02, contest:-0.10, gamble:0.06 },
+  };
+  const TQ = { perfect:0.16, good:0.07, okay:0, bad:-0.14 };
+  const CQ = { perfect:-0.12, good:-0.06, okay:0, bad:0.05 };
+  const TQNAME = { perfect:'完美', good:'好', okay:'一般', bad:'差' };
+  const DIFF = { easy:{ skill:0.42, label:'简单' }, normal:{ skill:0.62, label:'普通' }, hard:{ skill:0.78, label:'困难' } };
+
+  const blankStats = () => ({ fgm:0, fga:0, tpm:0, tpa:0, ftm:0, fta:0, perfect:0, good:0, bad:0, steals:0, blocks:0, fouls:0 });
+  const state = {
+    screen:'select', selected:null, player:null, ai:null, diff:'normal',
+    turn:0, scores:[0,0], clock:12, stamina:[100,100], busy:false, over:false,
+    aiSkill:0.62, aiAction:null, aiDefense:null, lastAction:null,
+    timeoutUsed:false, stats:[blankStats(),blankStats()], log:[], round:1,
+    pendingResult:null,
+  };
+
+  const el = {
+    select:$('#select'), game:$('#game'), over:$('#over'),
+    cardGrid:$('#cardGrid'), diffRow:$('#diffRow'), startBtn:$('#startBtn'),
+    pName:$('#pName'), aName:$('#aName'), pScore:$('#pScore'), aScore:$('#aScore'),
+    clock:$('#clock'), pCard:$('#pCard'), aCard:$('#aCard'),
+    ball:$('#ball'), posBadge:$('#posBadge'), pStam:$('#pStam'), aStam:$('#aStam'),
+    turnNo:$('#turnNo'), log:$('#log'), actions:$('#actions'),
+    timeoutBtn:$('#timeoutBtn'), quitBtn:$('#quitBtn'),
+    meterOverlay:$('#meterOverlay'), meterTitle:$('#meterTitle'), meterHint:$('#meterHint'),
+    meterCursor:$('#meterCursor'), meterStop:$('#meterStop'),
+    resultOverlay:$('#resultOverlay'), resultTitle:$('#resultTitle'), resultSub:$('#resultSub'),
+    resultLines:$('#resultLines'), resultScore:$('#resultScore'), resultContinue:$('#resultContinue'),
+    overTitle:$('#overTitle'), overSub:$('#overSub'), overTable:$('#overTable'),
+    rematchBtn:$('#rematchBtn'), changeBtn:$('#changeBtn'),
+  };
+
+  const overall = (c) => Math.round((c.r.inside + c.r.mid + c.r.three + c.r.handle + c.r.def + c.r.speed) / 6);
+
+  // ---------------- card select ----------------
+  function renderCards() {
+    el.cardGrid.innerHTML = CARDS.map((c, i) => `
+      <button class="pick${state.selected === i ? ' sel' : ''}" data-i="${i}">
+        <div class="pick-art">
+          ${c.img ? `<img src="${c.img}" alt="${c.name}" onerror="this.style.display='none'">`
+                  : `<div class="ph"><b>?</b><span>第 7 张 · 待补数据</span></div>`}
+        </div>
+        <div class="pick-info">
+          <b>${c.name}</b><i>总评 ${overall(c)}</i>
+          <span>${c.pos} · ${c.h}</span>
+          <small>内 ${c.r.inside} · 中 ${c.r.mid} · 三 ${c.r.three} · 控 ${c.r.handle} · 防 ${c.r.def} · 速 ${c.r.speed}</small>
+        </div>
+      </button>`).join('');
+    el.cardGrid.querySelectorAll('.pick').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.selected = Number(b.dataset.i);
+        renderCards();
+        el.startBtn.disabled = false;
+      });
+    });
+  }
+  el.diffRow.addEventListener('click', (e) => {
+    const b = e.target.closest('.diff'); if (!b) return;
+    state.diff = b.dataset.diff;
+    el.diffRow.querySelectorAll('.diff').forEach((x) => x.classList.toggle('sel', x === b));
+  });
+
+  // ---------------- game setup ----------------
+  function startGame() {
+    if (state.selected === null) return;
+    state.player = CARDS[state.selected];
+    const others = CARDS.map((_, i) => i).filter((i) => i !== state.selected);
+    state.ai = CARDS[others[Math.floor(Math.random() * others.length)]];
+    state.aiSkill = DIFF[state.diff].skill;
+    state.turn = 0;
+    state.screen = 'game';
+    state.scores = [0, 0];
+    state.stamina = [100, 100];
+    state.busy = false; state.over = false;
+    state.timeoutUsed = false;
+    state.stats = [blankStats(), blankStats()];
+    state.log = [];
+    state.round = 0;
+    state.aiAction = null; state.aiDefense = null; state.lastAction = null;
+    el.select.hidden = true; el.game.hidden = false; el.over.hidden = true;
+    el.pName.textContent = state.player.name;
+    el.aName.textContent = state.ai.name + ' · ' + DIFF[state.diff].label;
+    renderGameCards();
+    beginPossession();
+  }
+
+  function renderGameCards() {
+    const mk = (c, side) => c.img
+      ? `<img src="${c.img}" alt="${c.name}" onerror="this.style.display='none'">`
+      : `<div class="ph">?</div>`;
+    el.pCard.innerHTML = `${mk(state.player)}<b>${state.player.name}</b><span>总评 ${overall(state.player)}</span>
+      <div class="stam"><i id="pStamBar"></i></div>`;
+    el.aCard.innerHTML = `${mk(state.ai)}<b>${state.ai.name}</b><span>总评 ${overall(state.ai)}</span>
+      <div class="stam"><i id="aStamBar"></i></div>`;
+  }
+
+  function render() {
+    el.pScore.textContent = state.scores[0];
+    el.aScore.textContent = state.scores[1];
+    el.clock.textContent = state.clock.toFixed(1);
+    el.pStam.textContent = Math.round(state.stamina[0]);
+    el.aStam.textContent = Math.round(state.stamina[1]);
+    el.turnNo.textContent = state.round;
+    const pb = $('#pStamBar'), ab = $('#aStamBar');
+    if (pb) pb.style.width = state.stamina[0] + '%';
+    if (ab) ab.style.width = state.stamina[1] + '%';
+    el.posBadge.textContent = state.turn === 0 ? '你的进攻' : 'AI 进攻 · 选择防守';
+    el.timeoutBtn.disabled = state.timeoutUsed || state.busy;
+    el.log.innerHTML = state.log.slice(0, 4).map((t, i) => `<div>${t}</div>`).join('');
+  }
+
+  function pushLog(t) { state.log.unshift(t); if (state.log.length > 12) state.log.pop(); render(); }
+
+  // ---------------- possession ----------------
+  function beginPossession() {
+    if (state.over) return;
+    state.clock = 12;
+    state.busy = false;
+    state.round++;
+    state.stamina[0] = Math.min(100, state.stamina[0] + 2);
+    state.stamina[1] = Math.min(100, state.stamina[1] + 2);
+    el.actions.innerHTML = '';
+    if (state.turn === 0) {
+      state.aiDefense = aiChooseDefense();
+      state.stamina[1] = Math.max(0, state.stamina[1] - 3);
+      el.posBadge.textContent = '你的进攻';
+      showActions();
+      pushLog(`第 ${state.round} 回合 · 你的球权`);
+    } else {
+      state.aiAction = aiChooseAction();
+      const aiCost = { drive:6, pullup:5, stepback:7, post:7, fadeaway:5 }[state.aiAction] || 5;
+      state.stamina[1] = Math.max(0, state.stamina[1] - aiCost);
+      el.posBadge.textContent = 'AI 进攻 · 选择防守';
+      showDefenses();
+      pushLog(`第 ${state.round} 回合 · AI 球权`);
+    }
+    render();
+  }
+
+  function actionButtons() {
+    return Object.entries(ACTIONS).map(([k, a]) => `
+      <button class="act" data-a="${k}">
+        <b>${a.name}</b>
+        <small>${a.pts} 分 · 基础 ${Math.round(a.base * 100)}% · ${a.rating}</small>
+      </button>`).join('');
+  }
+  function defenseButtons() {
+    return Object.entries(DEFS).map(([k, d]) => `
+      <button class="act def" data-d="${k}">
+        <b>${d.name}</b>
+        <small>犯规风险 ${Math.round(d.foul * 100)}%</small>
+      </button>`).join('');
+  }
+  function showActions() {
+    el.actions.innerHTML = actionButtons();
+    el.actions.querySelectorAll('[data-a]').forEach((b) => b.addEventListener('click', () => chooseAction(b.dataset.a)));
+  }
+  function showDefenses() {
+    el.actions.innerHTML = defenseButtons();
+    el.actions.querySelectorAll('[data-d]').forEach((b) => b.addEventListener('click', () => chooseDefense(b.dataset.d)));
+  }
+
+  function chooseAction(action) {
+    if (state.busy || state.turn !== 0 || state.over) return;
+    state.busy = true;
+    state.lastAction = action;
+    const cost = { drive:6, pullup:5, stepback:7, post:7, fadeaway:5 }[action] || 5;
+    state.stamina[0] = Math.max(0, state.stamina[0] - cost);
+    el.actions.innerHTML = '';
+    openMeter('shot', { action, def: state.aiDefense });
+  }
+  function chooseDefense(def) {
+    if (state.busy || state.turn !== 1 || state.over) return;
+    state.busy = true;
+    state.stamina[0] = Math.max(0, state.stamina[0] - 3);
+    el.actions.innerHTML = '';
+    openMeter('contest', { action: state.aiAction, def });
+  }
+
+  // ---------------- timing meter ----------------
+  let meter = null;
+  let clockLast = 0;
+  function speedFor(payload) {
+    if (payload.action === 'stepback') return 1.25;
+    if (payload.action === 'pullup') return 1.15;
+    if (payload.action === 'fadeaway') return 1.15;
+    return 1.0;
+  }
+  function openMeter(kind, payload) {
+    meter = {
+      kind, payload, pos: 0, dir: 1, speed: kind === 'shot' ? speedFor(payload) : 1.15,
+      active: true, ignoreUntil: performance.now() + 320, auto: 0, last: 0,
+    };
+    el.meterOverlay.hidden = false;
+    el.meterTitle.textContent = kind === 'shot' ? '你的出手' : '你的干扰';
+    el.meterHint.textContent = kind === 'shot'
+      ? '光标进入绿区时按空格 / 点击停下；越靠中心越准。'
+      : '光标进入绿区时按空格 / 点击完成干扰；越靠中心干扰越强。';
+    el.meterCursor.style.left = '0%';
+    clearTimeout(meter.auto);
+    meter.auto = setTimeout(() => { if (meter && meter.active) stopMeter(true); }, 6000);
+    requestAnimationFrame(meterLoop);
+  }
+  function meterLoop(t) {
+    if (!meter || !meter.active) return;
+    if (!meter.last) meter.last = t;
+    const dt = Math.min(0.05, (t - meter.last) / 1000);
+    meter.last = t;
+    meter.pos += meter.dir * meter.speed * dt;
+    if (meter.pos >= 1) { meter.pos = 1; meter.dir = -1; }
+    if (meter.pos <= 0) { meter.pos = 0; meter.dir = 1; }
+    el.meterCursor.style.left = (meter.pos * 100) + '%';
+    requestAnimationFrame(meterLoop);
+  }
+  function stopMeter(auto = false) {
+    if (!meter || !meter.active) return;
+    if (!auto && performance.now() < meter.ignoreUntil) return;
+    meter.active = false;
+    clearTimeout(meter.auto);
+    const q = auto ? 'bad' : quality(meter.pos);
+    const m = meter;
+    meter = null;
+    el.meterOverlay.hidden = true;
+    if (m.kind === 'shot') {
+      const aiContest = sampleTiming(state.aiSkill);
+      const res = resolveShot(state.player, state.ai, m.payload.action, m.payload.def, q, aiContest, 0);
+      showResult(res);
+    } else {
+      const aiTiming = sampleTiming(state.aiSkill);
+      const res = resolveShot(state.ai, state.player, m.payload.action, m.payload.def, aiTiming, q, 1);
+      showResult(res);
+    }
+  }
+  function quality(pos) {
+    const d = Math.abs(pos - 0.5);
+    if (d <= 0.035) return 'perfect';
+    if (d <= 0.08) return 'good';
+    if (d <= 0.14) return 'okay';
+    return 'bad';
+  }
+  function sampleTiming(skill) {
+    const r = Math.random();
+    if (r < 0.15 * skill) return 'perfect';
+    if (r < 0.15 * skill + 0.45 * skill) return 'good';
+    if (r < 0.15 * skill + 0.45 * skill + 0.22) return 'okay';
+    return 'bad';
+  }
+  el.meterStop.addEventListener('click', (e) => { e.stopPropagation(); stopMeter(false); });
+  el.meterOverlay.addEventListener('pointerdown', () => stopMeter(false));
+  document.addEventListener('keydown', (e) => {
+    if (e.code === 'Space' || e.key === ' ') {
+      if (meter && meter.active) { e.preventDefault(); stopMeter(false); }
+    }
+  });
+
+  // ---------------- resolution ----------------
+  function shotChance(shooter, action, def, timingQ, contestQ, side) {
+    const a = ACTIONS[action];
+    const parts = [];
+    parts.push(['基础', a.base]);
+    const attr = (shooter.r[a.rating] - 100) * 0.003;
+    const ratingName = { inside:'终结', mid:'中投', three:'三分' }[a.rating] || a.rating;
+    parts.push([ratingName + '属性', attr]);
+    const dm = (MATRIX[action] && MATRIX[action][def]) || 0;
+    parts.push([DEFS[def].name, dm]);
+    parts.push(['出手时机 ' + TQNAME[timingQ], TQ[timingQ]]);
+    parts.push(['干扰时机 ' + TQNAME[contestQ], CQ[contestQ]]);
+    let stam = 0;
+    if (state.stamina[side] < 30) { stam = -0.03; parts.push(['体力不足', stam]); }
+    let chance = parts.reduce((s, p) => s + p[1], 0);
+    chance = clamp(chance, 0.05, 0.88);
+    return { chance, parts };
+  }
+
+  function resolveShot(shooter, defender, action, def, timingQ, contestQ, side) {
+    const a = ACTIONS[action];
+    const stats = state.stats[side];
+    const lines = [];
+    lines.push(`${side === 0 ? '你' : 'AI'}：${a.name}　${side === 0 ? 'AI' : '你'} 防守：${DEFS[def].name}`);
+
+    // 赌博抢断
+    if (def === 'gamble') {
+      const stealChance = clamp(0.05 + (defender.r.steal - 70) * 0.0025 - (shooter.r.handle - 100) * 0.001, 0.03, 0.28);
+      if (Math.random() < stealChance) {
+        stats.steals++;
+        const nextTurn = 1 - side;
+        return finishResult({
+          title: side === 1 ? '你抢断成功！' : 'AI 抢断成功',
+          sub: `${defender.name} 赌博抢断得手，直接获得球权。`,
+          lines, chance: stealChance, roll: 0, outcome: 'steal',
+          nextTurn, over: false, points: 0,
+        });
+      }
+      lines.push(`赌博抢断失败（${Math.round(stealChance * 100)}%），被过掉 +5%`);
+      contestQ = 'bad';
+    }
+
+    // 扑防盖帽（跳投）
+    if (def === 'contest' && ['pullup', 'stepback', 'fadeaway'].includes(action)) {
+      const blockChance = clamp(0.03 + (defender.r.block - 70) * 0.0018, 0.02, 0.18);
+      if (Math.random() < blockChance) {
+        stats.blocks++;
+        return finishResult({
+          title: side === 1 ? '你盖帽！' : 'AI 盖帽',
+          sub: `${defender.name} 扑防封盖，球权转换。`,
+          lines, chance: blockChance, roll: 0, outcome: 'block',
+          nextTurn: 1 - side, over: false, points: 0,
+        });
+      }
+    }
+
+    const { chance, parts } = shotChance(shooter, action, def, timingQ, contestQ, side);
+    // 犯规
+    const foulChance = clamp(DEFS[def].foul + (action === 'drive' || action === 'post' ? 0.05 : 0) + (shooter.r.strength - 100) * 0.001, 0.01, 0.3);
+    const fouled = Math.random() < foulChance;
+    const made = Math.random() < chance;
+    let points = made ? a.pts : 0;
+    lines.push('判定：' + parts.map((p, i) => i === 0 ? `基础 ${Math.round(p[1] * 100)}%` : `${p[0]} ${pct(p[1])}`).join(' · '));
+    lines.push(`掷骰：${made ? '进' : '不进'}`);
+
+    if (fouled) {
+      stats.fouls++;
+      lines.push(`投篮犯规（${Math.round(foulChance * 100)}%）`);
+    }
+
+    if (made) {
+      stats.fgm++; stats.fga++;
+      if (a.pts === 3) stats.tpm++;
+      if (a.pts === 3) stats.tpa++;
+      if (timingQ === 'perfect') stats.perfect++;
+      else if (timingQ === 'good') stats.good++;
+      if (fouled) {
+        const ft = autoFT(shooter, 1);
+        points += ft.made;
+        stats.fta += 1; stats.ftm += ft.made;
+        lines.push(`2+1 加罚：${ft.made ? '命中' : '不中'}（罚球 ${Math.round(ft.chance * 100)}%）`);
+      }
+      state.scores[side] += points;
+      pushLog(`${side === 0 ? '你' : 'AI'} 命中 ${a.name} +${points}（${Math.round(chance * 100)}%）`);
+      return finishResult({
+        title: `${side === 0 ? '你' : 'AI'} 打进 ${points} 分`,
+        sub: `${a.name}`,
+        lines, chance, roll: 1, outcome: 'made', nextTurn: 1 - side,
+        over: checkOver(), points,
+      });
+    }
+
+    stats.fga++;
+    if (timingQ === 'perfect') stats.perfect++;
+    else if (timingQ === 'good') stats.good++;
+
+    if (fouled) {
+      const count = action === 'stepback' ? 3 : 2;
+      const ft = autoFT(shooter, count);
+      stats.fta += count; stats.ftm += ft.made;
+      state.scores[side] += ft.made;
+      lines.push(`两罚：${ft.made}/${count} 命中（罚球 ${Math.round(ft.chance * 100)}%），得 ${ft.made} 分`);
+      pushLog(`${side === 0 ? '你' : 'AI'} 投篮犯规，罚球 ${ft.made}/${count}`);
+      return finishResult({
+        title: `${side === 0 ? '你' : 'AI'} 罚球 ${ft.made}/${count}`,
+        sub: '投篮犯规，罚球自动结算',
+        lines, chance, roll: 0, outcome: 'ft', nextTurn: 1 - side,
+        over: checkOver(), points: ft.made,
+      });
+    }
+
+    pushLog(`${side === 0 ? '你' : 'AI'} 打铁（${Math.round(chance * 100)}%）`);
+    return finishResult({
+      title: `${side === 0 ? '你' : 'AI'} 没进`,
+      sub: `${a.name}`,
+      lines, chance, roll: 0, outcome: 'miss', nextTurn: 1 - side,
+      over: checkOver(), points: 0,
+    });
+  }
+
+  function autoFT(card, count) {
+    const chance = clamp(0.55 + (card.r.ft - 70) * 0.004, 0.45, 0.95);
+    let made = 0;
+    for (let i = 0; i < count; i++) if (Math.random() < chance) made++;
+    return { made, chance };
+  }
+
+  function checkOver() {
+    const [a, b] = state.scores;
+    return (a >= 11 && a - b >= 2) || (b >= 11 && b - a >= 2);
+  }
+
+  function finishResult(res) {
+    res.over = checkOver();
+    res.scoreText = `${state.scores[0]} : ${state.scores[1]}`;
+    pushLog(`${res.title}　${res.scoreText}`);
+    return res;
+  }
+
+  function showResult(res) {
+    state.pendingResult = res;
+    el.resultTitle.textContent = res.title;
+    el.resultSub.textContent = res.sub || '';
+    el.resultLines.innerHTML = res.lines.map((t, i) => `<div class="ln"><span>${t}</span></div>`).join('') +
+      (res.chance !== undefined
+        ? `<div class="ln"><span>${['made','miss','ft'].includes(res.outcome) ? '最终命中' : '判定概率'}</span><b>${Math.round(res.chance * 100)}%</b></div>`
+        : '');
+    el.resultScore.textContent = `你 ${state.scores[0]} : ${state.scores[1]} AI`;
+    el.resultOverlay.hidden = false;
+    render();
+  }
+  el.resultContinue.addEventListener('click', () => {
+    el.resultOverlay.hidden = true;
+    const res = state.pendingResult;
+    state.pendingResult = null;
+    if (!res) return;
+    if (res.over) { endGame(); return; }
+    state.turn = res.nextTurn;
+    state.busy = false;
+    beginPossession();
+  });
+
+  // ---------------- AI ----------------
+  function pickWeighted(w) {
+    const total = Object.values(w).reduce((s, v) => s + v, 0);
+    let r = Math.random() * total;
+    for (const [k, v] of Object.entries(w)) { r -= v; if (r <= 0) return k; }
+    return Object.keys(w)[0];
+  }
+  function aiChooseAction() {
+    const c = state.ai;
+    const w = {
+      drive: 0.14 + Math.max(0, c.r.speed - 80) * 0.006 + Math.max(0, c.r.inside - 90) * 0.003,
+      pullup: 0.12 + Math.max(0, c.r.mid - 90) * 0.006,
+      stepback: 0.08 + Math.max(0, c.r.three - 90) * 0.008,
+      post: 0.08 + Math.max(0, c.r.strength - 90) * 0.005,
+      fadeaway: 0.06 + Math.max(0, c.r.mid - 90) * 0.004,
+    };
+    if (state.scores[1] < state.scores[0]) w.stepback += 0.08;
+    if (state.scores[1] >= 9) w.stepback += 0.06;
+    return pickWeighted(w);
+  }
+  function aiChooseDefense() {
+    const p = state.player;
+    const w = { tight:0.25, sag:0.25, contest:0.25, gamble:0.25 };
+    if (p.r.three > 105) { w.tight += 0.16; w.contest += 0.14; }
+    if (p.r.inside > 110) { w.sag += 0.16; }
+    if (p.r.mid > 110) { w.tight += 0.12; }
+    if (p.r.handle > 110) { w.gamble += 0.10; }
+    if (state.diff === 'hard' && state.lastAction) {
+      if (state.lastAction === 'drive' || state.lastAction === 'post') w.sag += 0.22;
+      else { w.tight += 0.18; w.contest += 0.14; }
+    }
+    return pickWeighted(w);
+  }
+
+  // ---------------- shot clock / timeout ----------------
+  function clockLoop(t) {
+    if (!clockLast) clockLast = t;
+    const dt = Math.min(0.1, (t - clockLast) / 1000);
+    clockLast = t;
+    if (state.screen === 'game' && !state.over && !state.busy && state.clock > 0) {
+      state.clock = Math.max(0, state.clock - dt);
+      el.clock.textContent = state.clock.toFixed(1);
+      if (state.clock <= 0) shotClockViolation();
+    }
+    requestAnimationFrame(clockLoop);
+  }
+  function shotClockViolation() {
+    if (state.busy || state.over) return;
+    state.busy = true;
+    if (state.turn === 0) {
+      const res = {
+        title:'12 秒违例', sub:'你没有在时限内出手，球权交给 AI。', lines:['进攻时限用尽'],
+        chance:undefined, nextTurn:1, over:false, points:0, outcome:'violation',
+      };
+      pushLog('你 12 秒违例');
+      showResult(finishResult(res));
+    } else {
+      // AI 仓促出手，玩家没选防守，视为无干扰
+      const action = state.aiAction || 'pullup';
+      const aiTiming = sampleTiming(state.aiSkill);
+      const res = resolveShot(state.ai, state.player, action, 'sag', aiTiming, 'bad', 1);
+      res.title = 'AI 仓促出手 · ' + res.title;
+      showResult(res);
+    }
+  }
+  el.timeoutBtn.addEventListener('click', () => {
+    if (state.timeoutUsed || state.busy || state.over) return;
+    state.timeoutUsed = true;
+    state.stamina[0] = Math.min(100, state.stamina[0] + 30);
+    state.stamina[1] = Math.min(100, state.stamina[1] + 10);
+    pushLog('你叫了暂停，体力 +30');
+    render();
+  });
+  el.quitBtn.addEventListener('click', () => {
+    if (!confirm('退出本场比赛？')) return;
+    location.reload();
+  });
+
+  // ---------------- end ----------------
+  function endGame() {
+    state.over = true;
+    state.screen = 'over';
+    el.game.hidden = true;
+    el.over.hidden = false;
+    const win = state.scores[0] > state.scores[1];
+    el.overTitle.textContent = win ? '你赢了' : 'AI 赢了';
+    el.overSub.textContent = `最终比分 ${state.scores[0]} : ${state.scores[1]} · 对手 ${state.ai.name} · ${DIFF[state.diff].label}`;
+    const s = state.stats;
+    const row = (name, a, b) => `<tr><td>${name}</td><td>${a}</td><td>${b}</td></tr>`;
+    el.overTable.innerHTML = `<tr><th></th><th>你</th><th>AI</th></tr>` +
+      row('得分', state.scores[0], state.scores[1]) +
+      row('投篮', `${s[0].fgm}/${s[0].fga}`, `${s[1].fgm}/${s[1].fga}`) +
+      row('三分', `${s[0].tpm}/${s[0].tpa}`, `${s[1].tpm}/${s[1].tpa}`) +
+      row('罚球', `${s[0].ftm}/${s[0].fta}`, `${s[1].ftm}/${s[1].fta}`) +
+      row('完美时机', s[0].perfect, s[1].perfect) +
+      row('抢断', s[0].steals, s[1].steals) +
+      row('盖帽', s[0].blocks, s[1].blocks);
+  }
+  el.rematchBtn.addEventListener('click', () => {
+    el.over.hidden = true; el.game.hidden = false; state.screen = 'game';
+    startGame();
+  });
+  el.changeBtn.addEventListener('click', () => {
+    location.reload();
+  });
+
+  // ---------------- init ----------------
+  el.startBtn.addEventListener('click', startGame);
+  renderCards();
+  requestAnimationFrame(clockLoop);
+
+  const demo = new URLSearchParams(location.search).get('demo');
+  if (demo) {
+    state.selected = 0;
+    startGame();
+    if (demo === 'meter') {
+      setTimeout(() => { if (state.screen === 'game' && state.turn === 0 && !state.busy) chooseAction('stepback'); }, 700);
+    }
+    if (demo === 'result') {
+      setTimeout(() => { if (state.screen === 'game' && state.turn === 0 && !state.busy) chooseAction('stepback'); }, 600);
+      setTimeout(() => { if (meter) { meter.pos = 0.5; stopMeter(false); } }, 1300);
+    }
+    if (demo === 'ai') {
+      setTimeout(() => { state.turn = 1; state.busy = false; beginPossession(); }, 500);
+      setTimeout(() => { if (state.turn === 1 && !state.busy) chooseDefense('tight'); }, 1200);
+      setTimeout(() => { if (meter) { meter.pos = 0.5; stopMeter(false); } }, 1900);
+    }
+  }
+})();
+</script>
+</body>
+</html>

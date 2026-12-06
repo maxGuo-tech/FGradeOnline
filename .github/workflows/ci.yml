@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: 语法检查
+        run: |
+          node --check server/server.js
+          node --check server/test-api.js
+          node --check FGradeOffline/app.js
+          node --check FGradeOffline/cloud.js
+
+      - name: 服务端自测
+        run: |
+          cd server
+          node server.js &
+          sleep 3
+          node test-api.js
+          node test-rank.js
+          node test-e2e.js
+          kill %1 || true

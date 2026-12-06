@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: fgrade-web
+    runtime: docker
+    plan: free
+    dockerfilePath: ./server/Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: ALLOW_DEV_LOGIN
+        value: "false"
+      - key: PUBLIC_BASE
+        sync: false
+    disk:
+      name: fgrade-data
+      mountPath: /data
+      sizeGB: 1

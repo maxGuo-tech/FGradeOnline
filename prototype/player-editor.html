@@ -1,0 +1,1055 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>球员数据库 · Player Editor</title>
+<style>
+:root{
+  --bg:#070b14;--panel:#0d1728;--panel2:#111f38;--line:#263a5f;--ink:#eaf0ff;--dim:#8ea4c8;
+  --gold:#ffcf4a;--green:#28d17c;--red:#ff5d5d;--blue:#4d8dff;--orange:#ff8a3d;
+  --silver:#c7d2e5;--purple:#b184ff;--bronze:#c47a45;--silver2:#e7edf8;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC",system-ui,sans-serif}
+body{min-height:100dvh;background:radial-gradient(900px 500px at 50% -10%,#19345c 0%,transparent 60%),radial-gradient(700px 400px at 50% 110%,#201a10 0%,transparent 60%),var(--bg)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:1360px;margin:0 auto;padding:14px 16px 40px}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.brand{font:800 13px/1 "Courier New",monospace;letter-spacing:3px;color:var(--gold)}
+h1{font-size:24px;margin:6px 0 4px;line-height:1.15}
+.sub{font-size:12px;color:var(--dim);line-height:1.7;margin:0}
+.actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.btn{border:1px solid var(--line);background:#0b1526;color:var(--dim);padding:8px 12px;border-radius:9px;font-size:11px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+.btn:hover{border-color:#3d5e91;color:#fff}
+.btn.primary{border-color:#6b4d12;background:linear-gradient(180deg,#ffe184,#f0a91e);color:#241700;box-shadow:0 3px 0 #7a5306}
+.btn.blue{border-color:#2d5794;background:#10233f;color:#cfe0ff}
+.btn.danger{border-color:#5a2525;background:#1a0e0e;color:#ff9b9b}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.notice{font-size:11px;color:#ffd58a;background:rgba(255,170,50,.08);border:1px solid #5a4318;border-radius:8px;padding:7px 10px;margin:8px 0;line-height:1.6}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:12px;align-items:start}
+.sidebar{position:sticky;top:10px;background:linear-gradient(180deg,#0c1728,#09111e);border:1px solid var(--line);border-radius:14px;padding:10px;max-height:calc(100dvh - 40px);overflow:auto}
+.side-new{width:100%;margin-bottom:8px;padding:10px;border:1px solid #6b4d12;border-radius:9px;background:linear-gradient(180deg,#ffe184,#f0a91e);color:#241700;font-weight:900;font-size:12px;box-shadow:0 3px 0 #7a5306}
+.search{width:100%;border:1px solid #1d3252;background:#08111e;border-radius:8px;padding:8px 9px;font-size:11px;outline:none}
+.search:focus{border-color:var(--gold)}
+.list{display:flex;flex-direction:column;gap:5px;margin-top:8px}
+.pitem{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:1px solid #1b2f4c;background:#0a1524;border-radius:9px;padding:6px;color:inherit;transition:.15s}
+.pitem:hover{border-color:#35547f}
+.pitem.sel{border-color:var(--gold);background:#151a18;box-shadow:0 0 0 1px rgba(255,207,74,.25)}
+.pitem .av{width:32px;height:40px;border-radius:5px;overflow:hidden;background:#08101c;flex:none;display:flex;align-items:center;justify-content:center;color:#8b7bd6;font-size:14px;font-weight:800}
+.pitem .av img{width:100%;height:100%;object-fit:contain}
+.pitem .nm{min-width:0;flex:1}
+.pitem .nm b{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pitem .nm small{display:block;color:var(--dim);font-size:8.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pitem .ov{font:800 11px/1 var(--mono,monospace);color:var(--gold)}
+.tag{display:inline-block;font-size:7.5px;border:1px solid #2a4569;border-radius:4px;padding:1px 3px;margin-left:2px;color:#9fb3d4}
+.tag.gold{border-color:#6b4d12;color:#ffd766;background:rgba(255,207,74,.08)}
+.tag.purple{border-color:#5a3c8a;color:#d6c1ff;background:rgba(177,132,255,.1)}
+.tag.silver{border-color:#46536b;color:#dfe8f7;background:rgba(199,210,229,.08)}
+.tag.memory{border-color:#2e5e75;color:#9fe4ff;background:rgba(90,200,255,.08)}
+.tag.moment{border-color:#703d5a;color:#ffb5de;background:rgba(255,110,190,.08)}
+.editor{min-width:0}
+.empty{border:1px dashed #2a4569;border-radius:14px;padding:48px 20px;text-align:center;color:var(--dim);font-size:12px}
+.empty .btn{margin-top:12px}
+.card{background:linear-gradient(180deg,#0c1728,#09111e);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.card h2{font-size:12px;margin:0 0 9px;color:#cfe0ff;letter-spacing:.4px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.card h2 small{color:var(--dim);font-weight:400;font-size:9px;letter-spacing:0}
+.player-head{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.avatar-box{width:78px;height:96px;border-radius:9px;background:#08101c;border:1px solid #263a5f;overflow:hidden;flex:none}
+.avatar-box img{width:100%;height:100%;object-fit:contain}
+.avatar-box .ph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:30px;color:#8b7bd6;font-weight:900}
+.avatar-ops{display:flex;gap:4px;margin-top:5px;flex-wrap:wrap}
+.avatar-ops .btn{padding:4px 6px;font-size:9px}
+.head-main{flex:1;min-width:250px}
+.head-main .name-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.head-main h2{font-size:20px;margin:0;letter-spacing:.5px}
+.quality-row{display:flex;gap:5px;align-items:center;margin-top:6px;flex-wrap:wrap}
+.quality-row label{font-size:9px;color:var(--dim)}
+.quality-row select{border:1px solid #1d3252;background:#08111e;border-radius:6px;padding:4px 6px;font-size:10px}
+.ovr-box{display:flex;flex-direction:column;align-items:flex-end;gap:4px;min-width:90px}
+.ovr-box label{font-size:8px;color:var(--dim);letter-spacing:2px}
+.ovr-input{width:80px;border:1px solid #6b4d12;background:#0b1526;border-radius:7px;padding:5px 7px;font:900 20px/1 var(--mono,monospace);color:var(--gold);text-align:right;outline:none}
+.ovr-auto{border:1px solid #2a4569;background:#0a1524;color:#9fb3d4;border-radius:5px;padding:3px 6px;font-size:8px}
+.basic-grid{display:grid;grid-template-columns:1.6fr .9fr .7fr .7fr;gap:7px;margin-top:9px}
+.field label{display:block;font-size:9px;color:var(--dim);margin-bottom:4px}
+.field input,.field select{width:100%;border:1px solid #1d3252;background:#08111e;border-radius:7px;padding:7px 8px;font-size:11px;outline:none}
+.field input:focus,.field select:focus{border-color:var(--gold)}
+.attr-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.attr-group{border:1px solid #1b2f4c;border-radius:9px;padding:8px;background:#08111e}
+.attr-group h3{font-size:9.5px;color:#cfe0ff;margin:0 0 6px;letter-spacing:.4px}
+.attr-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.rating{display:flex;align-items:center;gap:3px;background:#0a1524;border:1px solid #1d3252;border-radius:6px;padding:3px 4px}
+.rating span{font-size:8px;color:var(--dim);width:46px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rating input{width:100%;min-width:0;border:0;background:transparent;font:800 11px/1 var(--mono,monospace);color:#fff;outline:none;text-align:right}
+.core-note{font-size:8.5px;color:var(--dim);line-height:1.6;margin-top:7px}
+.badge-list{display:flex;flex-wrap:wrap;gap:5px;min-height:24px;margin-bottom:8px}
+.bchip{display:inline-flex;align-items:center;gap:5px;border:1px solid #2a4569;border-radius:7px;padding:4px 7px;background:#0a1524;font-size:10px}
+.bchip .tier{font-weight:900;font-size:8px;border-radius:3px;padding:2px 4px;color:#160f05}
+.bchip .type{color:var(--dim);font-size:8px}
+.bchip button{border:0;background:transparent;color:#ff8c8c;font-size:12px;padding:0 1px;line-height:1}
+.tier-bronze{background:var(--bronze);color:#160f05}
+.tier-silver1{background:#aeb9ca;color:#101722}
+.tier-silver2{background:var(--silver2);color:#101722}
+.tier-gold{background:var(--gold);color:#241700}
+.badge-add{display:grid;grid-template-columns:1.6fr .7fr .9fr auto;gap:6px;align-items:end}
+.badge-add .field{margin:0}
+.badge-add .btn{height:32px}
+.badge-empty{font-size:10px;color:var(--dim);padding:4px 0}
+.hz-head{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:8px}
+.hz-head .legend{font-size:9px;color:var(--dim);display:flex;gap:8px;flex-wrap:wrap}
+.hz-head .legend i{display:inline-block;width:8px;height:8px;border-radius:2px;background:rgba(255,255,255,.15);margin-right:3px;vertical-align:-1px}
+.hz-head .legend i.on{background:rgba(255,207,74,.65)}
+.hz-wrap{background:#081018;border:1px solid #1d3252;border-radius:12px;padding:8px}
+.hot-court-svg{width:100%;max-width:520px;display:block;margin:0 auto;background:#0a1524;border-radius:10px;touch-action:manipulation}
+.hz{cursor:pointer;transition:fill .12s}
+.hz:hover{fill:rgba(77,141,255,.28)!important}
+.hz.on{fill:rgba(255,207,74,.58)!important;stroke:#ffe08a!important;stroke-width:1.6}
+.hz-lines{pointer-events:none}
+.hz-selected{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;min-height:18px}
+.hz-selected span{font-size:8.5px;color:#ffe2a0;border:1px solid #5b4318;background:rgba(255,207,74,.08);border-radius:5px;padding:3px 5px}
+.hz-count{font-size:9px;color:var(--dim)}
+.hz-count b{color:var(--gold)}
+.form-foot{display:flex;gap:7px;flex-wrap:wrap;align-items:center;justify-content:flex-end;margin-top:4px}
+.form-foot .spacer{flex:1}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#101f38;border:1px solid #3d5e91;color:#fff;padding:9px 16px;border-radius:9px;font-size:12px;opacity:0;transition:.2s;pointer-events:none;z-index:99;max-width:min(90vw,520px);text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.modal{position:fixed;inset:0;background:rgba(2,6,12,.8);display:none;align-items:center;justify-content:center;z-index:80;padding:14px}
+.modal.on{display:flex}
+.modal-box{width:min(820px,96vw);max-height:88dvh;overflow:auto;background:#0b1526;border:1px solid #2a4569;border-radius:14px;padding:14px}
+.modal-head{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.modal-head h3{margin:0;font-size:14px}
+.cat-list{display:flex;flex-direction:column;gap:4px;max-height:42dvh;overflow:auto;margin:8px 0;padding-right:2px}
+.cat-row{display:grid;grid-template-columns:1.6fr 1fr auto;gap:6px;align-items:center;border:1px solid #1b2f4c;border-radius:7px;padding:5px;background:#08111e;font-size:10px}
+.cat-row .cn{min-width:0}
+.cat-row .cn small{display:block;color:var(--dim);font-size:8px;margin-top:2px}
+.cat-row select{border:1px solid #1d3252;background:#0a1524;border-radius:5px;padding:4px;font-size:10px}
+.cat-row button{border:1px solid #5a2525;background:#1a0e0e;color:#ff9b9b;border-radius:5px;padding:4px 7px;font-size:9px}
+.cat-add{display:grid;grid-template-columns:1.6fr 1fr auto;gap:6px;align-items:end;margin-top:8px}
+.hint{font-size:9px;color:var(--dim);line-height:1.6;margin:6px 0}
+
+.side-tpl{width:100%;margin-bottom:8px;padding:8px;border:1px solid #2d5794;border-radius:9px;background:#10233f;color:#cfe0ff;font-weight:900;font-size:11px}
+.tpl-box{width:min(1000px,97vw)}
+.tpl-tools{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin:9px 0}
+.tpl-tools .field{min-width:160px}
+.tpl-tools input{width:100%;border:1px solid #1d3252;background:#08111e;border-radius:7px;padding:7px 8px;font-size:11px;outline:none}
+.tpl-tabs{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0}
+.tpl-tabs button{border:1px solid #1d3252;background:#08111e;color:var(--dim);border-radius:7px;padding:6px 9px;font-size:10px;font-weight:800}
+.tpl-tabs button.on{border-color:var(--gold);color:#241700;background:linear-gradient(180deg,#ffe184,#f0a91e)}
+.tpl-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:54dvh;overflow:auto;padding-right:3px}
+.tpl-card{border:1px solid #1b2f4c;border-radius:10px;background:#08111e;padding:9px;display:flex;flex-direction:column;gap:5px}
+.tpl-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.tpl-top b{font-size:12px;color:#eaf0ff}
+.tpl-meta{font-size:9px;color:#9fb3d4}
+.tpl-note{font-size:9px;color:var(--dim);line-height:1.5;min-height:27px}
+.tpl-badges{display:flex;flex-wrap:wrap;gap:3px;font-size:8px;color:#9fb3d4}
+.tpl-badges .tpl-b{border:1px solid #2a4569;border-radius:3px;padding:1px 3px;background:#0a1524}
+.tpl-badges span.count{color:#ffd58a}
+.tpl-actions{display:flex;gap:4px;flex-wrap:wrap;margin-top:2px}
+.tpl-actions button{border:1px solid #2a4569;background:#0a1524;color:#cfe0ff;border-radius:5px;padding:5px 7px;font-size:9px;font-weight:800}
+.tpl-actions button:hover{border-color:var(--gold);color:#fff}
+.tpl-actions button[data-tpl-apply]{border-color:#5a3c8a;color:#d6c1ff}
+.tpl-actions button[data-tpl-batch]{border-color:#6b4d12;color:#ffd766}
+.tpl-actions button:disabled{opacity:.35;cursor:not-allowed}
+@media(max-width:720px){.tpl-grid{grid-template-columns:1fr}}
+
+.hidden{display:none!important}
+.fab{display:none}
+@media(max-width:1000px){.attr-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){
+ .layout{grid-template-columns:1fr}
+ .sidebar{position:static;max-height:none;order:2}
+ .editor{order:1}
+ .attr-groups{grid-template-columns:1fr}
+ .fab{display:flex;position:fixed;right:16px;bottom:18px;z-index:70;width:54px;height:54px;border-radius:50%;border:0;background:linear-gradient(180deg,#ffe184,#f0a91e);color:#241700;font-size:26px;font-weight:900;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+}
+@media(max-width:560px){
+ .wrap{padding:10px 9px 86px}
+ h1{font-size:20px}
+ .basic-grid{grid-template-columns:1fr 1fr}
+ .badge-add{grid-template-columns:1fr 1fr}
+ .badge-add .btn{width:100%}
+ .form-foot{justify-content:stretch}
+ .form-foot .btn{flex:1}
+ .ovr-box{align-items:flex-start}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <div class="brand">F GRADE <em>PLAYER DATABASE</em></div>
+      <h1>球员数据库</h1>
+      <p class="sub">全部卡面数值 · 徽章 · 热区 · 总评 · 卡面品质与回忆/时刻。保存后写入本地球员库，比赛页读取同一份数据。</p>
+    </div>
+    <div class="actions">
+      <button class="btn primary" id="newBtn">＋ 添加球员</button>
+      <button class="btn blue" id="tplBtn">模板 / 批量</button>
+      <button class="btn blue" id="badgeLibBtn">徽章库</button>
+      <button class="btn" id="importBadgesBtn">导入徽章.txt</button>
+      <button class="btn" id="exportBtn">导出球员库</button>
+      <button class="btn" id="importBtn">导入球员库</button>
+      <button class="btn" id="saveBtn">保存球员</button>
+      <a class="btn" href="card-album.html">球员卡册</a>
+      <a class="btn" href="v6.html">进入比赛</a>
+    </div>
+  </div>
+  <div class="notice" id="dbNote"></div>
+  <div class="layout">
+    <aside class="sidebar">
+      <button class="side-new" id="newBtnSide">＋ 添加球员</button>
+      <button class="side-tpl" id="tplBtnSide">▦ 模板 / 批量创建</button>
+      <input class="search" id="search" placeholder="搜索姓名">
+      <div class="list" id="playerList"></div>
+    </aside>
+    <main class="editor">
+      <div class="empty" id="empty">从左侧选择球员，或点击「＋ 添加球员」。<br><button class="btn primary" id="newBtnEmpty">＋ 添加球员</button></div>
+      <div id="form" class="hidden">
+        <div class="card">
+          <div class="player-head">
+            <div>
+              <div class="avatar-box" id="avatarBox"></div>
+              <div class="avatar-ops"><button class="btn" id="uploadImgBtn">上传图片</button><button class="btn" id="removeImgBtn">移除</button></div>
+            </div>
+            <div class="head-main">
+              <div class="name-row"><h2 id="headName">—</h2><span id="headTag" class="tag"></span></div>
+              <div class="quality-row">
+                <label>品质</label><select id="rarityInput"><option value="silver">银</option><option value="gold">金</option><option value="purple">紫</option></select>
+                <label>特殊</label><select id="specialInput"><option value="none">普通</option><option value="memory">回忆</option><option value="moment">时刻</option></select>
+                <span id="headSpecial"></span>
+                <button class="btn" id="copyMemoryTop" style="padding:4px 7px;font-size:9px">复制为回忆</button>
+                <button class="btn" id="copyMomentTop" style="padding:4px 7px;font-size:9px">复制为时刻</button>
+              </div>
+              <div class="basic-grid">
+                <div class="field"><label>姓名</label><input id="nameInput" maxlength="24" placeholder="球员姓名"></div>
+                <div class="field"><label>位置</label><input id="posInput" maxlength="12" placeholder="PG|SG"></div>
+                <div class="field"><label>身高 cm</label><input id="hInput" type="number" min="140" max="230" step="1"></div>
+                <div class="field"><label>体重 kg</label><input id="wInput" type="number" min="30" max="200" step="1"></div>
+                <div class="field"><label>惯用手</label><select id="handInput"><option>右手</option><option>左手</option></select></div>
+                <div class="field"><label>球队</label><input id="teamInput" maxlength="30" placeholder="—"></div>
+                <div class="field"><label>身价 万</label><input id="priceInput" type="number" min="0" max="99999" step="1" placeholder="转会大亨价格"></div>
+              </div>
+            </div>
+            <div class="ovr-box">
+              <label>OVR 总评</label>
+              <input class="ovr-input" id="ovrInput" type="number" min="0" max="150" step="1">
+              <button class="ovr-auto" id="ovrAutoBtn">按 8 项核心重算</button>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <h2>完整卡面数值 <small>按卡面全部字段载入，0-130</small></h2>
+          <div class="attr-groups" id="attrGroups"></div>
+          <div class="core-note">比赛引擎取：近投 / 中投 / 三分 / 控球 / 外线防守 / 抢断 / 盖帽 / 力量 / 持球速度 / 罚球 / 传球 / 篮板。其余字段完整保留，供后续系统使用。</div>
+        </div>
+        <div class="card">
+          <h2>徽章 <small>铜 / 银Ⅰ / 银Ⅱ / 金 · 每个徽章独立选择类型</small></h2>
+          <div class="badge-list" id="badgeList"></div>
+          <div class="badge-add">
+            <div class="field"><label>徽章</label><select id="badgeSelect"></select></div>
+            <div class="field"><label>等级</label><select id="badgeTier"><option value="bronze">铜</option><option value="silver1">银Ⅰ</option><option value="silver2">银Ⅱ</option><option value="gold">金</option></select></div>
+            <div class="field"><label>类型</label><select id="badgeType"></select></div>
+            <button class="btn" id="addBadgeBtn">添加</button>
+          </div>
+          <div class="hint" id="badgeHint"></div>
+        </div>
+        <div class="card">
+          <h2>热区 <small>三分外 5 区 + 三分内 14 区，可多选</small></h2>
+          <div class="hz-head">
+            <div class="legend"><span><i></i>未选</span><span><i class="on"></i>热区</span></div>
+            <div><span class="hz-count" id="hzCount">已选 <b>0</b> 区</span> <button class="btn" id="clearHzBtn">清空</button></div>
+          </div>
+          <div class="hz-wrap"><div id="hotCourt"></div></div>
+          <div class="hz-selected" id="hzSelected"></div>
+        </div>
+        <div class="form-foot">
+          <button class="btn danger" id="deleteBtn">删除自建球员</button>
+          <button class="btn" id="resetBtn">恢复内置数据</button>
+          <span class="spacer"></span>
+          <button class="btn blue" id="copyMemoryBtn">复制为回忆</button>
+          <button class="btn blue" id="copyMomentBtn">复制为时刻</button>
+          <button class="btn primary" id="saveBtn2">保存球员</button>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+<button class="fab" id="fabNew" title="添加球员">＋</button>
+<div class="toast" id="toast"></div>
+<input type="file" id="imgFile" accept="image/png,image/jpeg,image/webp" class="hidden">
+<input type="file" id="badgeFile" accept=".txt,text/plain" class="hidden">
+<input type="file" id="dbFile" accept=".json,application/json" class="hidden">
+<div class="modal" id="badgeModal">
+  <div class="modal-box">
+    <div class="modal-head"><h3>徽章库</h3><button class="btn" id="closeBadgeModal">关闭</button></div>
+    <div class="notice" id="badgeNote"></div>
+    <div class="cat-list" id="catList"></div>
+    <div class="cat-add">
+      <div class="field"><label>新徽章名</label><input id="newBadgeName" maxlength="30" placeholder="例如：接球射手"></div>
+      <div class="field"><label>类型</label><select id="newBadgeType"></select></div>
+      <button class="btn" id="addCatBtn">加入徽章库</button>
+    </div>
+    <div class="hint">支持导入项目里的「卡牌/徽章.txt」：按类型标题和「接球/无球类：A、B、C」这种分段读取；每个徽章类型取所在的大类。</div>
+  </div>
+</div>
+
+<div class="modal" id="tplModal">
+  <div class="modal-box tpl-box">
+    <div class="modal-head"><h3>球员模板 · 金卡 / 银卡</h3><button class="btn" id="closeTplModal">关闭</button></div>
+    <div class="tpl-tools">
+      <div class="field" style="flex:1;min-width:200px"><label>批量名字前缀（空则用模板名）</label><input id="tplPrefix" maxlength="20" placeholder="例如：新秀、高二、替补"></div>
+      <div class="field" style="max-width:110px"><label>批量数量</label><input id="tplCount" type="number" min="1" max="20" step="1" value="5"></div>
+    </div>
+    <div class="tpl-tabs">
+      <button data-tpltab="all" class="on">全部 20</button>
+      <button data-tpltab="gold">金卡 10</button>
+      <button data-tpltab="silver">银卡 10</button>
+    </div>
+    <div class="tpl-grid" id="tplGrid"></div>
+    <div class="hint">每个模板都已配好徽章、热区和数值区间。每次「新建 / 套用 / 批量」都会重新随机数值，不会规整成同一套；批量会直接写入球员库，名字用「前缀 01/02…」。</div>
+  </div>
+</div>
+
+<script src="players-data.js"></script>
+<script src="badges-data.js"></script>
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const DB_KEY='f_grade_player_db_v1';
+const CAT_KEY='f_grade_badge_catalog_v2';
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const clone=o=>JSON.parse(JSON.stringify(o));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const ATTR_GROUPS=[
+  {title:'投射', items:[['shoot','投射'],['mid','中投'],['three','三分'],['floater','抛投'],['ft','罚球']]},
+  {title:'终结 / 组织', items:[['finish','终结'],['inside','近投'],['layup','上篮'],['standDunk','原地灌篮'],['driveDunk','突破灌篮'],['drawFoul','造犯规'],['org','组织'],['handle','控球'],['catch','接球'],['pass','传球']]},
+  {title:'外线防守 / 运动', items:[['perimeterDef','外防'],['intercept','拦截'],['steal','抢断'],['wingDef','外线防守'],['hustle','争抢'],['lateral','横移速度']]},
+  {title:'内线防守', items:[['interiorDef','内防'],['block','盖帽'],['postDef','内线防守']]},
+  {title:'背身 / 力量', items:[['post','背身'],['postFade','背身后仰'],['postControl','背身控制'],['postHook','背身勾射'],['strength','力量']]},
+  {title:'运动', items:[['ath','运动'],['offBallSpeed','无球速度'],['speed','持球速度'],['vertical','弹跳']]},
+  {title:'篮板', items:[['rebound','篮板'],['offReb','进攻篮板'],['defReb','防守篮板']]}
+];
+const FULL_KEYS=[...new Set(ATTR_GROUPS.flatMap(g=>g.items.map(x=>x[0])).concat(['def']))];
+const CORE_KEYS=['inside','mid','three','handle','def','steal','block','strength','speed','ft','pass','rebound'];
+const DEFAULT_R=Object.fromEntries(FULL_KEYS.map(k=>[k,80]));
+DEFAULT_R.def=80;
+const BASE_TYPES=['投射','终结','组织','防守','篮板','身体','心理','特殊','未分类'];
+const TIERS={bronze:'铜',silver1:'银Ⅰ',silver2:'银Ⅱ',gold:'金'};
+const RARITY={silver:'银',gold:'金',purple:'紫'};
+const SPECIAL={none:'普通',memory:'回忆',moment:'时刻'};
+
+function baseData(){ return (window.FGRADE_BASE_PLAYERS||[]).map(p=>normalizePlayer(p,true)); }
+
+const OUTER=[
+  {id:'three-left-corner',label:'三分 · 左底角',a0:180,a1:144},
+  {id:'three-left-wing',label:'三分 · 左45°',a0:144,a1:108},
+  {id:'three-top',label:'三分 · 正弧顶',a0:108,a1:72},
+  {id:'three-right-wing',label:'三分 · 右45°',a0:72,a1:36},
+  {id:'three-right-corner',label:'三分 · 右底角',a0:36,a1:0}
+];
+const INNER_COLS=['左底','左45°','左中','中路','右中','右45°','右底'];
+const INNER_ROWS=['近框','中距'];
+const INNER=[];
+INNER_COLS.forEach((c,ci)=>INNER_ROWS.forEach((r,ri)=>INNER.push({id:`two-c${ci}-${ri?'far':'near'}`,label:`两分 · ${r} · ${c}`,ci,ri})));
+const HOT_ZONES=[...OUTER,...INNER];
+const HOT_MAP=Object.fromEntries(HOT_ZONES.map(z=>[z.id,z]));
+const BASE_PLAYERS=baseData();
+const FALLBACK_BADGES=[{"name": "接球射手", "type": "投射", "group": "接球/无球类"}, {"name": "定点三分", "type": "投射", "group": "接球/无球类"}, {"name": "底角三分手", "type": "投射", "group": "接球/无球类"}, {"name": "热区王者", "type": "投射", "group": "接球/无球类"}, {"name": "定点射程无限", "type": "投射", "group": "接球/无球类"}, {"name": "漂移中投", "type": "投射", "group": "持球/单打类"}, {"name": "电量充满", "type": "投射", "group": "持球/单打类"}, {"name": "动态射程", "type": "投射", "group": "持球/单打类"}, {"name": "无限开火", "type": "投射", "group": "持球/单打类"}, {"name": "专注射手", "type": "投射", "group": "持球/单打类"}, {"name": "四倍镜/八倍镜", "type": "投射", "group": "通用强化类"}, {"name": "良好手感", "type": "投射", "group": "通用强化类"}, {"name": "关键先生", "type": "投射", "group": "通用强化类"}, {"name": "手感火热", "type": "投射", "group": "通用强化类"}, {"name": "定海神针", "type": "投射", "group": "通用强化类"}, {"name": "抗干扰三分", "type": "投射", "group": "通用强化类"}, {"name": "冲框高手", "type": "终结", "group": "外线冲框型"}, {"name": "电影精华", "type": "终结", "group": "外线冲框型"}, {"name": "折叠好手", "type": "终结", "group": "外线冲框型"}, {"name": "撑杆跳", "type": "终结", "group": "外线冲框型"}, {"name": "花式上篮", "type": "终结", "group": "外线冲框型"}, {"name": "转换高手", "type": "终结", "group": "外线冲框型"}, {"name": "篮下霸主", "type": "终结", "group": "内线/篮下型"}, {"name": "沉底步高手", "type": "终结", "group": "内线/篮下型"}, {"name": "快速起跳", "type": "终结", "group": "内线/篮下型"}, {"name": "错位专家", "type": "终结", "group": "内线/篮下型"}, {"name": "二次进攻大师", "type": "终结", "group": "内线/篮下型"}, {"name": "吃饼大师", "type": "终结", "group": "内线/篮下型"}, {"name": "妙传高手", "type": "组织", "group": "传球/策应类"}, {"name": "子弹传球", "type": "组织", "group": "传球/策应类"}, {"name": "见缝插针", "type": "组织", "group": "传球/策应类"}, {"name": "内线魔术师", "type": "组织", "group": "传球/策应类"}, {"name": "四分卫长传", "type": "组织", "group": "传球/策应类"}, {"name": "喂饼大师", "type": "组织", "group": "传球/策应类"}, {"name": "精准速递", "type": "组织", "group": "传球/策应类"}, {"name": "战术大师", "type": "组织", "group": "传球/策应类"}, {"name": "无限运球", "type": "组织", "group": "控运/单打类"}, {"name": "三威胁大师", "type": "组织", "group": "控运/单打类"}, {"name": "脚踝终结者", "type": "组织", "group": "控运/单打类"}, {"name": "闪电第一步", "type": "组织", "group": "控运/单打类"}, {"name": "丝滑转身", "type": "组织", "group": "控运/单打类"}, {"name": "外线铁闸", "type": "防守", "group": "外线防守"}, {"name": "斗牛犬", "type": "防守", "group": "外线防守"}, {"name": "灵蛇出洞", "type": "防守", "group": "外线防守"}, {"name": "拦截大师", "type": "防守", "group": "外线防守"}, {"name": "封锁篮筐", "type": "防守", "group": "内线防守"}, {"name": "无限起跳", "type": "防守", "group": "内线防守"}, {"name": "直升机", "type": "防守", "group": "内线防守"}, {"name": "背身克星", "type": "防守", "group": "内线防守"}, {"name": "追帽大师", "type": "防守", "group": "内线防守"}, {"name": "不动如山", "type": "防守", "group": "内线防守"}, {"name": "反抢高手", "type": "防守", "group": "内线防守"}, {"name": "不知疲倦", "type": "防守", "group": "通用防守"}, {"name": "一夫当关", "type": "防守", "group": "通用防守"}, {"name": "竞争之星", "type": "防守", "group": "通用防守"}];
+const DEFAULT_BADGES=((window.FGRADE_BADGES&&window.FGRADE_BADGES.length)?window.FGRADE_BADGES:FALLBACK_BADGES).map(b=>({name:String(b.name),type:String(b.type||'未分类'),group:String(b.group||'')}));
+
+const HZ={
+  lc:'three-left-corner',lw:'three-left-wing',top:'three-top',rw:'three-right-wing',rc:'three-right-corner',
+  n0:'two-c0-near',n1:'two-c1-near',n2:'two-c2-near',n3:'two-c3-near',n4:'two-c4-near',n5:'two-c5-near',n6:'two-c6-near',
+  f0:'two-c0-far',f1:'two-c1-far',f2:'two-c2-far',f3:'two-c3-far',f4:'two-c4-far',f5:'two-c5-far',f6:'two-c6-far'
+};
+const BADGE_TYPE=Object.fromEntries(DEFAULT_BADGES.map(b=>[b.name,b.type]));
+const B=(name,tier)=>({name,tier,type:BADGE_TYPE[name]||'未分类'});
+const TPL=(name,rarity,pos,h,w,hot,badges,str,weak,ovr,note)=>({name,rarity,pos,h,w,hot,badges,str,weak,ovr,note});
+const TEMPLATES=[
+  TPL('持球投突','gold','PG|SG',[175,188],[65,88],[HZ.top,HZ.lw,HZ.rw,HZ.n3,HZ.f3],
+    [B('专注射手','gold'),B('动态射程','silver2'),B('无限开火','silver2'),B('脚踝终结者','silver2'),B('闪电第一步','gold'),B('丝滑转身','silver1')],
+    {three:[118,128],mid:[112,122],handle:[116,126],speed:[116,126],shoot:[112,122]},
+    {block:[45,60],post:[55,72],interiorDef:[55,72],rebound:[50,68],standDunk:[15,40],driveDunk:[30,60]},
+    [120,128],'三分 / 控球 / 速度；弱护框'),
+  TPL('无球射手','gold','SG|SF',[178,192],[70,92],[HZ.lc,HZ.lw,HZ.rw,HZ.rc,HZ.top],
+    [B('接球射手','gold'),B('定点三分','silver2'),B('底角三分手','silver2'),B('热区王者','gold'),B('抗干扰三分','silver2'),B('良好手感','silver1')],
+    {three:[122,130],mid:[116,126],catch:[118,128],offBallSpeed:[112,122],shoot:[114,124]},
+    {handle:[70,86],pass:[68,82],interiorDef:[45,62],rebound:[45,62],standDunk:[10,35],driveDunk:[20,45]},
+    [121,128],'接球/底角/弧顶，无球跑位'),
+  TPL('突破终结','gold','SG|SF',[180,195],[75,98],[HZ.n2,HZ.n3,HZ.n4,HZ.f2,HZ.f3],
+    [B('冲框高手','gold'),B('折叠好手','silver2'),B('花式上篮','silver2'),B('转换高手','silver2'),B('错位专家','silver1'),B('篮下霸主','silver2')],
+    {layup:[122,130],finish:[118,128],drawFoul:[112,122],speed:[112,122],strength:[100,112],standDunk:[70,95],driveDunk:[100,120]},
+    {three:[60,78],shoot:[65,82],block:[40,58],post:[50,68]},
+    [119,127],'冲框/隔扣/造犯规，远投不稳'),
+  TPL('组织核心','gold','PG',[172,185],[60,82],[HZ.top,HZ.lw,HZ.rw,HZ.n3,HZ.f3],
+    [B('妙传高手','gold'),B('子弹传球','silver2'),B('见缝插针','silver2'),B('精准速递','silver2'),B('战术大师','gold'),B('无限运球','silver2')],
+    {pass:[124,130],handle:[120,128],org:[118,126],catch:[112,122]},
+    {three:[70,86],rebound:[40,58],block:[35,50],post:[40,55],standDunk:[10,30],driveDunk:[20,45]},
+    [118,126],'传球/控运/组织，个人强攻一般'),
+  TPL('3D锋线','gold','SF|SG',[183,198],[80,102],[HZ.lc,HZ.lw,HZ.rw,HZ.rc,HZ.n2,HZ.n5],
+    [B('外线铁闸','gold'),B('斗牛犬','silver2'),B('灵蛇出洞','silver2'),B('拦截大师','silver2'),B('定点三分','silver2'),B('底角三分手','silver1')],
+    {three:[112,122],wingDef:[118,128],steal:[112,122],lateral:[112,122],intercept:[108,118]},
+    {handle:[72,88],pass:[68,82],post:[48,65],rebound:[55,70],standDunk:[40,65],driveDunk:[50,75]},
+    [118,126],'外线锁防 + 定点三分'),
+  TPL('内线支柱','gold','C|PF',[195,210],[95,120],[HZ.n2,HZ.n3,HZ.n4,HZ.f2,HZ.f3],
+    [B('封锁篮筐','gold'),B('无限起跳','gold'),B('背身克星','silver2'),B('追帽大师','silver2'),B('不动如山','silver1'),B('一夫当关','silver1')],
+    {interiorDef:[122,130],block:[122,130],postDef:[118,128],strength:[116,126],rebound:[112,122],standDunk:[100,125],driveDunk:[65,95],post:[95,115]},
+    {three:[30,50],handle:[45,62],speed:[55,70],ft:[55,72]},
+    [119,127],'护框/盖帽/内线对抗，换防偏慢'),
+  TPL('背身中锋','gold','C',[198,212],[100,125],[HZ.n3,HZ.f3,HZ.n2,HZ.f2],
+    [B('篮下霸主','gold'),B('沉底步高手','gold'),B('快速起跳','silver2'),B('错位专家','silver2'),B('二次进攻大师','silver2'),B('吃饼大师','silver1')],
+    {post:[124,130],postFade:[114,124],postControl:[114,124],postHook:[108,118],strength:[118,128],inside:[112,122],standDunk:[95,120]},
+    {three:[30,48],speed:[50,66],perimeterDef:[42,58],handle:[42,58],driveDunk:[50,75]},
+    [119,127],'背身/沉底步/篮下终结，不投三分'),
+  TPL('篮板怪兽','gold','C|PF',[193,210],[95,120],[HZ.n2,HZ.n3,HZ.n4,HZ.f2,HZ.f3],
+    [B('直升机','gold'),B('一夫当关','silver2'),B('竞争之星','silver2'),B('不知疲倦','silver2'),B('二次进攻大师','silver1'),B('快速起跳','silver1')],
+    {rebound:[126,132],offReb:[124,132],defReb:[122,132],strength:[114,124],vertical:[112,122],standDunk:[100,125]},
+    {three:[30,50],handle:[42,58],pass:[45,60],ft:[50,66],driveDunk:[55,80]},
+    [118,126],'前场板/二次进攻/卡位'),
+  TPL('全能锋线','gold','SF|PF',[185,202],[80,105],[HZ.lw,HZ.rw,HZ.top,HZ.n3,HZ.f3],
+    [B('关键先生','gold'),B('良好手感','silver2'),B('战术大师','silver2'),B('竞争之星','silver2'),B('外线铁闸','silver2'),B('冲框高手','silver1')],
+    {three:[104,116],mid:[104,116],handle:[100,112],wingDef:[104,116],strength:[100,112],rebound:[100,112],standDunk:[70,95],driveDunk:[75,100]},
+    {block:[55,72],postDef:[60,76],ft:[65,80]},
+    [117,125],'各项都能打，没有明显短板'),
+  TPL('转换快攻','gold','PG|SF',[178,192],[65,88],[HZ.top,HZ.n2,HZ.n3,HZ.n4,HZ.f3],
+    [B('转换高手','gold'),B('冲框高手','silver2'),B('闪电第一步','silver2'),B('脚踝终结者','silver2'),B('三威胁大师','silver2'),B('花式上篮','silver1')],
+    {speed:[124,132],layup:[118,128],handle:[114,124],vertical:[112,122],ath:[114,124],standDunk:[45,70],driveDunk:[65,90]},
+    {three:[65,82],post:[42,58],block:[40,56],rebound:[48,65]},
+    [119,127],'转换/快攻/第一步，阵地远投一般'),
+  TPL('定点射手','silver','SG|SF',[175,190],[65,88],[HZ.lc,HZ.lw,HZ.rw,HZ.rc,HZ.top],
+    [B('接球射手','silver1'),B('定点三分','silver1'),B('底角三分手','bronze'),B('抗干扰三分','silver1'),B('良好手感','bronze')],
+    {three:[100,114],mid:[96,108],catch:[98,110],ft:[90,102]},
+    {wingDef:[62,78],handle:[65,80],rebound:[40,56],interiorDef:[38,52],standDunk:[8,28],driveDunk:[15,38]},
+    [103,113],'定点/底角/接球投，防守一般'),
+  TPL('突破手','silver','PG|SG',[175,188],[65,86],[HZ.top,HZ.n2,HZ.n3,HZ.n4],
+    [B('冲框高手','silver1'),B('折叠好手','bronze'),B('闪电第一步','silver1'),B('三威胁大师','bronze'),B('花式上篮','bronze')],
+    {handle:[102,116],speed:[102,116],layup:[98,112],drawFoul:[92,106]},
+    {three:[55,72],block:[35,50],post:[40,55],rebound:[40,55],standDunk:[25,50],driveDunk:[40,65]},
+    [102,112],'突破/第一步/造杀伤，投篮不稳'),
+  TPL('蓝领内线','silver','C|PF',[192,208],[90,115],[HZ.n2,HZ.n3,HZ.n4,HZ.f2,HZ.f3],
+    [B('封锁篮筐','silver1'),B('一夫当关','bronze'),B('竞争之星','bronze'),B('不动如山','bronze'),B('不知疲倦','bronze')],
+    {rebound:[102,116],interiorDef:[100,114],strength:[96,110],block:[92,106],standDunk:[80,105],post:[85,105]},
+    {three:[28,45],handle:[40,55],speed:[48,64],ft:[45,60]},
+    [101,111],'篮板/护框/顶防，进攻粗糙'),
+  TPL('组织替补','silver','PG',[172,185],[60,80],[HZ.top,HZ.lw,HZ.rw,HZ.n3],
+    [B('妙传高手','silver1'),B('子弹传球','bronze'),B('精准速递','bronze'),B('战术大师','silver1'),B('无限运球','bronze')],
+    {pass:[104,118],handle:[98,112],org:[98,112],catch:[92,104]},
+    {three:[55,72],rebound:[35,50],block:[30,45],post:[35,50],standDunk:[8,25],driveDunk:[15,38]},
+    [101,111],'替补控卫，传球/控运，得分有限'),
+  TPL('防守工兵','silver','SF|SG',[180,195],[75,98],[HZ.lw,HZ.rw,HZ.lc,HZ.rc,HZ.n2,HZ.n5],
+    [B('外线铁闸','silver1'),B('斗牛犬','silver1'),B('灵蛇出洞','bronze'),B('拦截大师','silver1'),B('不知疲倦','bronze')],
+    {wingDef:[106,120],steal:[104,118],lateral:[104,118],intercept:[98,110]},
+    {three:[55,72],handle:[62,78],post:[40,55],rebound:[45,60],standDunk:[35,60],driveDunk:[45,70]},
+    [102,112],'外线防守/抢断/绕掩护，投射普通'),
+  TPL('空间四号位','silver','PF',[188,203],[85,108],[HZ.lc,HZ.lw,HZ.rw,HZ.rc,HZ.top],
+    [B('定点三分','silver1'),B('底角三分手','bronze'),B('接球射手','silver1'),B('抗干扰三分','bronze'),B('良好手感','bronze')],
+    {three:[98,112],mid:[98,112],catch:[96,108],shoot:[92,104]},
+    {interiorDef:[58,74],rebound:[62,78],strength:[58,74],block:[45,60],standDunk:[60,85],driveDunk:[55,80]},
+    [102,112],'拉开空间的高炮台，内线偏软'),
+  TPL('篮下终结','silver','C|PF',[190,206],[90,115],[HZ.n2,HZ.n3,HZ.n4,HZ.f2,HZ.f3],
+    [B('篮下霸主','silver1'),B('沉底步高手','bronze'),B('快速起跳','bronze'),B('吃饼大师','silver1'),B('二次进攻大师','bronze')],
+    {inside:[102,116],layup:[100,114],finish:[96,110],strength:[96,110],standDunk:[85,110]},
+    {three:[30,48],pass:[45,60],handle:[45,60],ft:[50,66],driveDunk:[55,80]},
+    [101,111],'吃饼/篮下/二次进攻，射程短'),
+  TPL('快攻后卫','silver','PG|SG',[175,188],[65,86],[HZ.top,HZ.n2,HZ.n3,HZ.n4],
+    [B('转换高手','silver1'),B('冲框高手','bronze'),B('闪电第一步','silver1'),B('花式上篮','bronze'),B('三威胁大师','bronze')],
+    {speed:[104,118],layup:[100,114],handle:[96,110],ath:[98,110],standDunk:[35,60],driveDunk:[50,75]},
+    {three:[58,74],wingDef:[55,70],post:[38,52],rebound:[38,52]},
+    [102,112],'快攻/转换/速度，阵地防守一般'),
+  TPL('篮板锋线','silver','SF|PF',[185,200],[85,108],[HZ.n2,HZ.n3,HZ.n4,HZ.f2,HZ.f3,HZ.lw,HZ.rw],
+    [B('一夫当关','bronze'),B('竞争之星','bronze'),B('直升机','silver1'),B('不知疲倦','bronze'),B('二次进攻大师','bronze')],
+    {rebound:[102,116],hustle:[98,112],strength:[92,106],offReb:[96,110],standDunk:[70,95],driveDunk:[65,90]},
+    {three:[58,74],handle:[62,78],pass:[55,70],ft:[52,68]},
+    [101,111],'锋线篮板/卡位/二次进攻，持球弱'),
+  TPL('均衡万金油','silver','SG|SF',[178,193],[70,92],[HZ.lw,HZ.rw,HZ.top,HZ.n3,HZ.f3],
+    [B('关键先生','silver1'),B('良好手感','bronze'),B('战术大师','bronze'),B('竞争之星','bronze'),B('定点三分','bronze')],
+    {three:[94,108],mid:[94,108],handle:[92,106],wingDef:[92,106],pass:[90,104]},
+    {block:[45,60],post:[45,60],rebound:[55,70],ft:[60,75],standDunk:[40,65],driveDunk:[50,75]},
+    [102,112],'哪一项都能用，哪一项都不算强')
+];
+const ri=(a,b)=>Math.round(a+Math.random()*(b-a));
+const rv=(r)=>ri(r[0],r[1]);
+function makeTemplatePlayer(tpl,name){
+  const mid=tpl.rarity==='gold'?[96,108]:[84,96];
+  const r={};
+  for(const k of FULL_KEYS){
+    let v=ri(mid[0],mid[1])+ri(-4,4);
+    if(tpl.str[k]) v=rv(tpl.str[k])+ri(-2,2);
+    if(tpl.weak[k]) v=rv(tpl.weak[k])+ri(-2,2);
+    r[k]=ratingValue(v);
+  }
+  r.def=ratingValue(r.wingDef);
+  return normalizePlayer({
+    id:'custom-'+Date.now()+'-'+Math.floor(Math.random()*9999),
+    name:name||'新球员',pos:tpl.pos,h:rv(tpl.h),weight:rv(tpl.w),hand:'右手',team:'',img:null,
+    ovr:rv(tpl.ovr),rarity:tpl.rarity,special:'none',
+    r,badges:clone(tpl.badges),hotzones:[...tpl.hot]
+  },false);
+}
+let tplTab='all';
+function renderTpls(){
+  const arr=TEMPLATES.filter(t=>tplTab==='all'||t.rarity===tplTab);
+  $$('#tplModal [data-tpltab]').forEach(b=>b.classList.toggle('on',b.dataset.tpltab===tplTab));
+  $('#tplGrid').innerHTML=arr.map(t=>{
+    const i=TEMPLATES.indexOf(t);
+    const bs=t.badges.slice(0,3).map(b=>`<span class="tpl-b">${esc(b.name)}</span>`).join('');
+    return `<div class="tpl-card">
+      <div class="tpl-top"><b>${esc(t.name)}</b><span class="tag ${esc(t.rarity)}">${RARITY[t.rarity]}</span></div>
+      <div class="tpl-meta">${esc(t.pos)} · ${t.h[0]}–${t.h[1]}cm · OVR ${t.ovr[0]}–${t.ovr[1]}</div>
+      <div class="tpl-note">${esc(t.note)}</div>
+      <div class="tpl-badges">${bs}<span class="count">+${t.badges.length-3} 徽章 · ${t.hot.length} 热区</span></div>
+      <div class="tpl-actions"><button data-tpl-new="${i}">新建</button><button data-tpl-apply="${i}" ${current?'':'disabled'}>套用当前</button><button data-tpl-batch="${i}">批量</button></div>
+    </div>`;
+  }).join('')||'<div class="hint">没有模板</div>';
+}
+function openTplModal(){ renderTpls(); $('#tplModal').classList.add('on'); }
+function closeTplModal(){ $('#tplModal').classList.remove('on'); }
+function newFromTemplate(tpl){
+  if(dirty && !confirm('当前球员有未保存修改，确定新建吗？'))return;
+  const prefix=$('#tplPrefix').value.trim()||'新球员';
+  const p=makeTemplatePlayer(tpl,prefix);
+  current=p; currentIdx=-1; isNew=true; dirty=true; hotSelected=new Set(p.hotzones);
+  renderForm(); renderList(); closeTplModal(); toast('已按模板生成：'+tpl.name);
+}
+function applyTemplate(tpl){
+  if(!current)return toast('先选一个球员');
+  if(!confirm('套用「'+tpl.name+'」会覆盖当前球员的数值、徽章、热区、位置和身高体重，名称与回忆/时刻保留。继续？'))return;
+  const gen=makeTemplatePlayer(tpl,current.name);
+  const p=normalizePlayer({...gen,id:current.id,name:current.name,img:current.img,special:current.special,builtin:current.builtin},current.builtin);
+  current=p; hotSelected=new Set(p.hotzones); dirty=true;
+  renderForm(); renderList(); closeTplModal(); toast('已套用模板：'+tpl.name);
+}
+function batchTemplate(tpl){
+  if(dirty && !confirm('当前球员有未保存修改；批量生成会新增模板卡，但不会保存当前编辑。继续？'))return;
+  const count=clamp(parseInt($('#tplCount').value,10)||5,1,20);
+  const prefix=$('#tplPrefix').value.trim()||tpl.name;
+  for(let i=1;i<=count;i++){
+    const p=makeTemplatePlayer(tpl,prefix+' '+String(i).padStart(2,'0'));
+    p.builtin=false; db.players.push(p);
+  }
+  if(!saveDB())return;
+  renderList(); closeTplModal(); toast('已批量生成 '+count+' 张'+RARITY[tpl.rarity]+'卡（'+prefix+'）');
+}
+
+let db=null, catalog=[], current=null, currentIdx=-1, isNew=false, dirty=false;
+let hotSelected=new Set();
+let fetchNote='';
+let serverMode=false;
+let toastTimer=null;
+
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('on'),2200); }
+function setDirty(v=true){ dirty=v; }
+function ovrFormula(p){ const r=p.r||{}; return Math.round(CORE_KEYS.reduce((s,k)=>s+(Number(r[k])||0),0)/8); }
+function ovrValue(p){ const n=Number(p.ovr); return Number.isFinite(n)?clamp(Math.round(n),0,150):ovrFormula(p); }
+function ratingValue(v){ const n=Number(v); return Number.isFinite(n)?clamp(Math.round(n),0,130):0; }
+function rarityFor(ovr){ return ovr>=122?'purple':ovr>=117?'gold':'silver'; }
+function validPos(s){ const x=String(s||'').trim(); return /^(PG|SG|SF|PF|C)(\|(PG|SG|SF|PF|C))*$/.test(x)?x:'SF'; }
+function coreSync(r){ r.def=r.wingDef; for(const k of CORE_KEYS){ if(!Number.isFinite(Number(r[k]))) r[k]=0; } }
+function normalizePlayer(p,builtin){
+  const r={...DEFAULT_R};
+  const src=p&&p.r?p.r:{};
+  FULL_KEYS.forEach(k=>{ if(Number.isFinite(Number(src[k]))) r[k]=ratingValue(src[k]); else if(k==='def'&&Number.isFinite(Number(src.wingDef))) r[k]=ratingValue(src.wingDef); });
+  if(!Number.isFinite(Number(src.wingDef)) && Number.isFinite(Number(src.def))) r.wingDef=r.def;
+  coreSync(r);
+  const badges=Array.isArray(p?.badges)?p.badges.filter(b=>b&&b.name).map(b=>({name:String(b.name),tier:TIERS[b.tier]?b.tier:'bronze',type:String(b.type||'未分类')})):[];
+  const hot=Array.isArray(p?.hotzones)?[...new Set(p.hotzones.filter(id=>HOT_MAP[id]))]:[];
+  const ov=clamp(Number(p?.ovr)||ovrFormula({r})||100,0,150);
+  return {
+    id:String(p?.id||('custom-'+Date.now()+'-'+Math.floor(Math.random()*999))),
+    name:String(p?.name||'新球员'),
+    pos:validPos(p?.pos),
+    h:clamp(Number(p?.h)||180,140,230),
+    weight:p?.weight===null||p?.weight===undefined?null:clamp(Number(p.weight)||0,30,200),
+    hand:p?.hand==='左手'?'左手':'右手',
+    team:String(p?.team||''),
+    img:p?.img||null,
+    ovr:ov, rarity:RARITY[p?.rarity]?p.rarity:rarityFor(ov),
+    special:SPECIAL[p?.special]?p.special:'none',
+    price:Number.isFinite(Number(p?.price))&&Number(p.price)>0?clamp(Number(p.price),1,99999):null,
+    r, badges, hotzones:hot,
+    builtin:!!builtin
+  };
+}
+function baseClone(b){ return clone(b); }
+function seedDB(){ return {version:2,updatedAt:Date.now(),players:BASE_PLAYERS.map(p=>normalizePlayer(clone(p),true))}; }
+async function fetchJSON(url,ms=4500){
+  const c=new AbortController();const timer=setTimeout(()=>c.abort(),ms);
+  try{return await fetch(url,{cache:'no-store',signal:c.signal})}finally{clearTimeout(timer)}
+}
+function prepareDB(d){
+  if(!d||!Array.isArray(d.players)) d=seedDB();
+  d.players=d.players.filter(p=>p&&p.id!=='rookie');
+  const wasOld=!d.version||d.version<2;
+  BASE_PLAYERS.forEach(b=>{
+    const idx=d.players.findIndex(x=>x.id===b.id);
+    if(idx<0){ d.players.push(normalizePlayer(clone(b),true)); return; }
+    const p=d.players[idx];
+    if(wasOld){
+      const oldBadges=Array.isArray(p.badges)?p.badges:[];
+      const oldHot=Array.isArray(p.hotzones)?p.hotzones:[];
+      d.players[idx]={...normalizePlayer(clone(b),true),badges:oldBadges,hotzones:oldHot};
+      return;
+    }
+    p.r=p.r&&typeof p.r==='object'?p.r:{};
+    if(!Number.isFinite(Number(p.r.wingDef)) && Number.isFinite(Number(p.r.def))) p.r.wingDef=p.r.def;
+    FULL_KEYS.forEach(k=>{ if(!Number.isFinite(Number(p.r[k]))) p.r[k]=b.r[k]; });
+    if(!Number.isFinite(Number(p.ovr))) p.ovr=b.ovr;
+    if(!p.rarity) p.rarity=b.rarity;
+    if(!p.special) p.special='none';
+    if(p.weight===undefined) p.weight=b.weight;
+    if(!p.hand) p.hand=b.hand;
+    if(p.team===undefined) p.team=b.team;
+    p.builtin=true;
+  });
+  d.players=d.players.map(p=>normalizePlayer(p,!!(p.builtin||BASE_PLAYERS.some(b=>b.id===p.id))));
+  d.version=2;
+  return d;
+}
+function loadDB(){
+  let d=null;
+  try{ d=JSON.parse(localStorage.getItem(DB_KEY)||'null'); }catch(e){ d=null; }
+  return prepareDB(d);
+}
+function saveDB(){
+  let localOk=true;
+  try{ db.updatedAt=Date.now(); localStorage.setItem(DB_KEY,JSON.stringify(db)); }
+  catch(e){ localOk=false; if(!serverMode) toast('保存失败：本地存储空间不足，请缩小图片或导出备份'); }
+  if(serverMode){
+    fetch('/api/players',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(db)})
+      .then(r=>{ if(!r.ok) throw new Error('server'); })
+      .catch(()=>toast('服务器保存失败：请确认「启动球员编辑器.bat」仍在运行'));
+  }
+  return localOk||serverMode;
+}
+function loadStoredCatalog(){
+  try{
+    const raw=localStorage.getItem(CAT_KEY); if(!raw)return null;
+    const arr=JSON.parse(raw); if(!Array.isArray(arr))return null;
+    return arr.filter(x=>x&&x.name).map(x=>({name:String(x.name),type:String(x.type||'未分类'),group:String(x.group||'')}));
+  }catch(e){ return null; }
+}
+function saveCatalog(){
+  try{ localStorage.setItem(CAT_KEY,JSON.stringify(catalog)); }catch(e){}
+}
+function allTypes(){
+  return [...new Set([...BASE_TYPES,...catalog.map(b=>b.type||'未分类')])].filter(Boolean);
+}
+function cleanBadgeName(s){
+  return String(s||'').replace(/[（(].*?[）)]/g,'').replace(/^[-*•·\d.、)\s]+/,'').replace(/[。.,，;；\s]+$/,'').trim();
+}
+function parseBadgeFile(text){
+  const out=[]; const seen=new Set(); let curType='未分类',curGroup='';
+  const add=(raw,type,group)=>{
+    const name=cleanBadgeName(raw); if(!name||name.length>30||seen.has(name))return;
+    seen.add(name); out.push({name,type:type||'未分类',group:group||''});
+  };
+  String(text||'').split(/\r?\n/).forEach(raw=>{
+    let line=raw.trim(); if(!line)return;
+    const sec=line.match(/^(.+?)徽章\s*[：:]\s*(.*)$/);
+    if(sec){
+      const t=sec[1].replace(/[^\u4e00-\u9fa5]/g,'');
+      if(t) curType=t;
+      curGroup='';
+      return;
+    }
+    const m=line.match(/^([^：:]{1,18})[：:]\s*(.+)$/);
+    if(m && !/徽章/.test(m[1])){
+      curGroup=m[1].replace(/[^\u4e00-\u9fa5/]/g,'').trim();
+      m[2].split(/[、,，]/).forEach(it=>add(it,curType,curGroup));
+      return;
+    }
+    add(line,curType,curGroup);
+  });
+  return out;
+}
+async function loadCatalog(){
+  const stored=loadStoredCatalog();
+  if(stored&&stored.length){ catalog=stored; renderBadgeControls(); renderCatList(); renderBadgeNote(); return; }
+  catalog=DEFAULT_BADGES.map(b=>({...b}));
+  renderBadgeControls(); renderCatList(); renderBadgeNote();
+  const paths=['../卡牌/徽章.txt','../徽章.txt','徽章.txt'];
+  for(const path of paths){
+    try{
+      const res=await fetch(path,{cache:'no-store'});
+      if(!res.ok)continue;
+      const text=await res.text();
+      const parsed=parseBadgeFile(text);
+      if(parsed.length){
+        catalog=parsed; saveCatalog(); fetchNote='已读取 '+path.replace('../',''); renderBadgeControls(); renderCatList(); renderBadgeNote();
+        return;
+      }
+    }catch(e){}
+  }
+  fetchNote='已按「卡牌/徽章.txt」录入 '+catalog.length+' 个徽章（浏览器未直接读取文件时使用内置副本；可点「导入徽章.txt」刷新）。';
+  renderBadgeNote();
+}
+function renderBadgeNote(){
+  const note='徽章库：'+catalog.length+' 个 · '+(fetchNote||'卡牌/徽章.txt');
+  $('#badgeNote').textContent=note;
+  $('#badgeHint').textContent=fetchNote||'每个徽章单独选择等级和类型；同一徽章名只保留一条。';
+  const mode=serverMode?'服务器文件库 players-db.json（自动保存）':'浏览器本地库（易被浏览器清理，建议用启动器打开）';
+  $('#dbNote').textContent='球员库：'+db.players.length+' 名 · '+mode+' · '+note;
+}
+
+function renderList(){
+  const q=$('#search').value.trim().toLowerCase();
+  const arr=db.players.filter(p=>!q||p.name.toLowerCase().includes(q)||String(p.pos).toLowerCase().includes(q));
+  const html=arr.map(p=>{
+    const sel=current&&!isNew&&p.id===current.id;
+    const av=p.img?`<img src="${esc(p.img)}" alt="">`:esc((p.name||'?')[0]);
+    const qtag=`<span class="tag ${esc(p.rarity)}">${RARITY[p.rarity]||'金'}</span>${p.special!=='none'?`<span class="tag ${esc(p.special)}">${SPECIAL[p.special]}</span>`:''}`;
+    return `<button class="pitem ${sel?'sel':''}" data-id="${esc(p.id)}">
+      <span class="av">${av}</span>
+      <span class="nm"><b>${esc(p.name)}</b><small>${esc(p.pos)} · ${p.ovr} OVR · ${(()=>{const pr=sel&&current&&current.price!=null?current.price:p.price;return pr?pr+' 万':'未定价';})()} · ${p.badges.length} 徽章 · ${p.hotzones.length} 热区 ${qtag}${p.builtin?'<span class="tag">内置</span>':''}</small></span>
+      <span class="ov">${p.ovr}</span>
+    </button>`;
+  }).join('');
+  $('#playerList').innerHTML=html||'<div class="hint">没有匹配球员</div>';
+  $$('#playerList .pitem').forEach(btn=>btn.addEventListener('click',()=>selectPlayer(btn.dataset.id)));
+}
+function selectPlayer(id){
+  if(dirty && !confirm('当前球员有未保存修改，确定切换吗？'))return;
+  const p=db.players.find(x=>x.id===id); if(!p)return;
+  current=normalizePlayer(clone(p),p.builtin); currentIdx=db.players.findIndex(x=>x.id===id); isNew=false; dirty=false;
+  hotSelected=new Set(current.hotzones);
+  renderForm(); renderList();
+}
+function newPlayer(){
+  if(dirty && !confirm('当前球员有未保存修改，确定新建吗？'))return;
+  current=normalizePlayer({id:'custom-'+Date.now(),name:'新球员',pos:'SF',h:180,weight:null,hand:'右手',team:'',ovr:80,rarity:'silver',special:'none',img:null,r:{...DEFAULT_R},badges:[],hotzones:[]},false);
+  currentIdx=-1; isNew=true; dirty=true; hotSelected=new Set();
+  renderForm(); renderList(); toast('新球员：填写后点保存');
+}
+function copySpecial(kind){
+  if(!current)return;
+  if(kind!=='memory'&&kind!=='moment')return;
+  if(dirty && !confirm('当前球员有未保存修改，确定基于它创建复制卡吗？'))return;
+  const p=normalizePlayer(clone(current),false);
+  p.id='custom-'+Date.now(); p.builtin=false;
+  p.name=current.name+(kind==='memory'?'·回忆':'·时刻');
+  p.special=kind;
+  current=p; currentIdx=-1; isNew=true; dirty=true; hotSelected=new Set(p.hotzones);
+  renderForm(); renderList(); toast('已复制为'+(kind==='memory'?'回忆':'时刻')+'球员，可继续改数值后保存');
+}
+function renderForm(){
+  const has=!!current;
+  $('#empty').classList.toggle('hidden',has);
+  $('#form').classList.toggle('hidden',!has);
+  if(!has)return;
+  $('#headName').textContent=current.name; $('#headTag').textContent=current.builtin?'内置':'自建';
+  $('#headSpecial').innerHTML=current.special!=='none'?`<span class="tag ${esc(current.special)}">${SPECIAL[current.special]}</span>`:'';
+  $('#nameInput').value=current.name; $('#posInput').value=current.pos; $('#hInput').value=current.h;
+  $('#wInput').value=current.weight??''; $('#handInput').value=current.hand; $('#teamInput').value=current.team;
+  $('#priceInput').value=current.price??'';
+  $('#rarityInput').value=current.rarity; $('#specialInput').value=current.special;
+  $('#ovrInput').value=current.ovr;
+  renderAvatar();
+  $('#attrGroups').innerHTML=ATTR_GROUPS.map(g=>`<div class="attr-group"><h3>${g.title}</h3><div class="attr-grid">${g.items.map(([k,label])=>`<label class="rating"><span>${label}</span><input data-attr="${k}" type="number" min="0" max="130" step="1" value="${current.r[k]}"></label>`).join('')}</div></div>`).join('');
+  $$('#attrGroups [data-attr]').forEach(inp=>inp.addEventListener('input',()=>{
+    const k=inp.dataset.attr; current.r[k]=ratingValue(inp.value);
+    if(k==='wingDef') current.r.def=current.r.wingDef;
+    setDirty();
+  }));
+  renderBadges(); renderBadgeControls(); renderHotCourt(); renderHzSelected();
+  $('#deleteBtn').classList.toggle('hidden',current.builtin);
+  $('#resetBtn').classList.toggle('hidden',!current.builtin);
+}
+function renderAvatar(){
+  const box=$('#avatarBox');
+  box.innerHTML=current.img?`<img src="${esc(current.img)}" alt="">`:`<div class="ph">${esc((current.name||'?')[0])}</div>`;
+}
+function renderBadges(){
+  const arr=current.badges||[];
+  $('#badgeList').innerHTML=arr.length?arr.map((b,i)=>
+    `<span class="bchip"><span class="tier tier-${esc(b.tier)}">${TIERS[b.tier]||'铜'}</span>${esc(b.name)}<span class="type">${esc(b.type)}</span><button data-rmbadge="${i}" title="移除">×</button></span>`
+  ).join(''):'<div class="badge-empty">还没有徽章</div>';
+  $$('#badgeList [data-rmbadge]').forEach(btn=>btn.addEventListener('click',()=>{
+    const i=Number(btn.dataset.rmbadge); if(!Number.isInteger(i))return;
+    current.badges.splice(i,1); setDirty(); renderBadges(); renderList();
+  }));
+}
+function renderBadgeControls(){
+  const sel=$('#badgeSelect'); if(!sel)return;
+  const prev=sel.value;
+  const groups={};
+  catalog.forEach(b=>{ (groups[b.type||'未分类']??=[]).push(b); });
+  sel.innerHTML='<option value="">— 选择徽章 —</option>'+Object.entries(groups).map(([type,arr])=>
+    `<optgroup label="${esc(type)}">${arr.map(b=>`<option value="${esc(b.name)}">${esc(b.name)}${b.group?' · '+esc(b.group):''}</option>`).join('')}</optgroup>`
+  ).join('')+'<option value="__custom">自定义徽章…</option>';
+  if(prev)sel.value=prev;
+  const types=allTypes();
+  const tsel=$('#badgeType'), ntsel=$('#newBadgeType');
+  if(tsel)tsel.innerHTML=types.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join('');
+  if(ntsel)ntsel.innerHTML=types.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join('');
+  updateBadgeTypeFromSelect();
+}
+function updateBadgeTypeFromSelect(){
+  const name=$('#badgeSelect')?.value;
+  if(!name||name==='__custom')return;
+  const b=catalog.find(x=>x.name===name);
+  if(b&&$('#badgeType'))$('#badgeType').value=b.type||'未分类';
+}
+function addBadge(){
+  if(!current)return;
+  let name=$('#badgeSelect').value;
+  if(!name)return toast('先选择徽章');
+  if(name==='__custom'){
+    name=prompt('自定义徽章名'); if(!name)return;
+    name=cleanBadgeName(name); if(!name)return toast('徽章名无效');
+    const type=$('#badgeType').value||'未分类';
+    if(!catalog.some(b=>b.name===name)){ catalog.push({name,type,group:'自定义'}); saveCatalog(); renderBadgeControls(); renderCatList(); }
+  }
+  const tier=$('#badgeTier').value||'bronze';
+  const type=$('#badgeType').value||'未分类';
+  const existing=current.badges.find(b=>b.name===name);
+  if(existing){ existing.tier=tier; existing.type=type; }
+  else current.badges.push({name,tier,type});
+  setDirty(); renderBadges(); renderList(); toast(existing?'已更新徽章':'已添加徽章');
+}
+
+function outerWedge(z){
+  const cx=250,cy=45,R=900; const pts=[];
+  const a0=z.a0,a1=z.a1; const step=a0>a1?-4:4;
+  for(let a=a0; step<0?a>=a1:a<=a1; a+=step){ const r=a*Math.PI/180; pts.push(`${(cx+R*Math.cos(r)).toFixed(1)},${(cy+R*Math.sin(r)).toFixed(1)}`); }
+  return `M ${cx} ${cy} L ${pts.join(' L ')} Z`;
+}
+function innerRect(z){
+  const x=20+z.ci*(460/7), y=z.ri===0?0:180, w=460/7, h=180;
+  return `<rect class="hz" data-zone="${z.id}" x="${x.toFixed(2)}" y="${y}" width="${w.toFixed(2)}" height="${h}" fill="#0a1524" stroke="rgba(255,255,255,.32)" stroke-width="1"><title>${esc(z.label)}</title></rect>`;
+}
+function renderHotCourt(){
+  if(!current)return;
+  const outerSvg=OUTER.map(z=>`<path class="hz" data-zone="${z.id}" d="${outerWedge(z)}" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.34)" stroke-width="1"><title>${esc(z.label)}</title></path>`).join('');
+  const innerSvg=INNER.map(innerRect).join('');
+  const svg=`<svg class="hot-court-svg" viewBox="0 0 500 470" xmlns="http://www.w3.org/2000/svg">
+    <defs><clipPath id="hzCourtClip"><rect x="10" y="0" width="480" height="470"/></clipPath><clipPath id="hzThreeClip"><ellipse cx="250" cy="45" rx="210" ry="300"/></clipPath></defs>
+    <rect x="0" y="0" width="500" height="470" fill="#0a1524"/>
+    <g clip-path="url(#hzCourtClip)">${outerSvg}</g>
+    <g clip-path="url(#hzThreeClip)">${innerSvg}</g>
+    <g class="hz-lines" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1.2">
+      <rect x="10" y="0" width="480" height="470" fill="none"/>
+      <rect x="155" y="0" width="190" height="190"/>
+      <circle cx="250" cy="190" r="60"/>
+      <ellipse cx="250" cy="45" rx="210" ry="300"/>
+      <line x1="10" y1="460" x2="490" y2="460"/>
+      <line x1="250" y1="0" x2="250" y2="22"/>
+      <rect x="205" y="18" width="90" height="5" fill="rgba(255,255,255,.55)" stroke="none" rx="2"/>
+      <ellipse cx="250" cy="45" rx="22" ry="7" fill="rgba(255,106,42,.35)" stroke="#ff6a2a" stroke-width="2"/>
+    </g>
+    <text x="250" y="452" text-anchor="middle" fill="rgba(255,255,255,.28)" font-size="9" font-family="sans-serif">HALF COURT</text>
+  </svg>`;
+  $('#hotCourt').innerHTML=svg;
+  applyHotClasses();
+  $('#hotCourt svg').addEventListener('click',e=>{
+    const el=e.target.closest('[data-zone]'); if(!el)return;
+    const id=el.dataset.zone;
+    if(hotSelected.has(id))hotSelected.delete(id); else hotSelected.add(id);
+    current.hotzones=[...hotSelected]; setDirty(); applyHotClasses(); renderHzSelected(); renderList();
+  });
+}
+function applyHotClasses(){
+  $$('#hotCourt [data-zone]').forEach(el=>el.classList.toggle('on',hotSelected.has(el.dataset.zone)));
+  const n=hotSelected.size; const el=$('#hzCount'); if(el)el.innerHTML='已选 <b>'+n+'</b> 区';
+}
+function renderHzSelected(){
+  const arr=[...hotSelected].map(id=>HOT_MAP[id]).filter(Boolean);
+  $('#hzSelected').innerHTML=arr.map(z=>`<span>${esc(z.label)}</span>`).join('');
+  $('#hzCount').innerHTML='已选 <b>'+arr.length+'</b> 区';
+}
+
+function renderCatList(){
+  const list=$('#catList'); if(!list)return;
+  list.innerHTML=catalog.map((b,i)=>`<div class="cat-row"><span class="cn">${esc(b.name)}${b.group?`<small>${esc(b.group)}</small>`:''}</span><select data-cat-type="${i}">${allTypes().map(t=>`<option value="${esc(t)}" ${t===b.type?'selected':''}>${esc(t)}</option>`).join('')}</select><button data-cat-del="${i}">删除</button></div>`).join('')||'<div class="hint">徽章库为空</div>';
+  $$('#catList [data-cat-type]').forEach(sel=>sel.addEventListener('change',()=>{ const i=Number(sel.dataset.catType); catalog[i].type=sel.value; saveCatalog(); renderBadgeControls(); renderCatList(); }));
+  $$('#catList [data-cat-del]').forEach(btn=>btn.addEventListener('click',()=>{ const i=Number(btn.dataset.catDel); if(!confirm('从徽章库删除「'+catalog[i].name+'」？已添加到球员的徽章不会消失。'))return; catalog.splice(i,1); saveCatalog(); renderBadgeControls(); renderCatList(); }));
+  renderBadgeNote();
+}
+function addCatBadge(){
+  const name=cleanBadgeName($('#newBadgeName').value); if(!name)return toast('填写徽章名');
+  if(catalog.some(b=>b.name===name))return toast('徽章已存在');
+  catalog.push({name,type:$('#newBadgeType').value||'未分类',group:'自定义'}); saveCatalog(); $('#newBadgeName').value=''; renderBadgeControls(); renderCatList(); toast('已加入徽章库');
+}
+
+function updateHead(){
+  if(!current)return;
+  current.name=$('#nameInput').value.trim()||'新球员';
+  current.pos=validPos($('#posInput').value);
+  current.h=clamp(Number($('#hInput').value)||180,140,230);
+  current.weight=$('#wInput').value===''?null:clamp(Number($('#wInput').value)||0,30,200);
+  current.hand=$('#handInput').value==='左手'?'左手':'右手';
+  current.team=$('#teamInput').value.trim();
+  current.price=$('#priceInput').value===''?null:clamp(Number($('#priceInput').value)||0,0,99999);
+  current.rarity=RARITY[$('#rarityInput').value]?$('#rarityInput').value:'gold';
+  current.special=SPECIAL[$('#specialInput').value]?$('#specialInput').value:'none';
+  current.ovr=clamp(Number($('#ovrInput').value)||ovrFormula(current),0,150);
+  $('#headName').textContent=current.name; $('#headTag').textContent=current.builtin?'内置':'自建';
+  $('#headSpecial').innerHTML=current.special!=='none'?`<span class="tag ${esc(current.special)}">${SPECIAL[current.special]}</span>`:'';
+  renderAvatar();
+}
+function savePlayer(){
+  if(!current)return;
+  updateHead();
+  if(!current.name.trim())return toast('请填写姓名');
+  current.r=Object.fromEntries(FULL_KEYS.map(k=>[k,ratingValue(current.r[k])]));
+  current.r.def=current.r.wingDef;
+  current.badges=(current.badges||[]).filter(b=>b&&b.name).map(b=>({name:b.name,tier:TIERS[b.tier]?b.tier:'bronze',type:b.type||'未分类'}));
+  current.hotzones=[...hotSelected].filter(id=>HOT_MAP[id]);
+  current.ovr=clamp(Number($('#ovrInput').value)||ovrFormula(current),0,150);
+  current.rarity=RARITY[$('#rarityInput').value]?$('#rarityInput').value:rarityFor(current.ovr);
+  current.special=SPECIAL[$('#specialInput').value]?$('#specialInput').value:'none';
+  if(isNew||currentIdx<0){
+    current.id=current.id||('custom-'+Date.now()); current.builtin=false;
+    const p=normalizePlayer(clone(current),false); p.builtin=false;
+    db.players.push(p); currentIdx=db.players.length-1; isNew=false;
+    current=normalizePlayer(clone(p),false);
+  } else {
+    const p=db.players[currentIdx]; const builtin=!!p.builtin;
+    const np=normalizePlayer(clone(current),builtin); np.builtin=builtin;
+    db.players[currentIdx]=np; current=normalizePlayer(clone(np),builtin);
+  }
+  if(!saveDB())return;
+  dirty=false; renderList(); renderForm(); toast('球员已保存到数据库');
+}
+function deletePlayer(){
+  if(!current||current.builtin)return;
+  if(!confirm('删除自建球员「'+current.name+'」？'))return;
+  db.players=db.players.filter(p=>p.id!==current.id); saveDB(); current=null; currentIdx=-1; isNew=false; dirty=false;
+  renderList(); renderForm(); toast('已删除');
+}
+function resetBuiltin(){
+  if(!current||!current.builtin)return;
+  const base=BASE_PLAYERS.find(b=>b.id===current.id); if(!base)return;
+  if(!confirm('恢复「'+base.name+'」的卡面原始数据？当前徽章和热区会清空。'))return;
+  const p=normalizePlayer(clone(base),true); db.players[currentIdx]=p; current=normalizePlayer(clone(p),true); hotSelected=new Set(); saveDB(); dirty=false; renderForm(); renderList(); toast('已恢复卡面数据');
+}
+
+function readImageFile(file){
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    const img=new Image();
+    img.onload=()=>{
+      const maxW=320,maxH=400; let w=img.width,h=img.height;
+      const s=Math.min(1,maxW/w,maxH/h); w=Math.round(w*s); h=Math.round(h*s);
+      const c=document.createElement('canvas'); c.width=w; c.height=h;
+      const ctx=c.getContext('2d'); ctx.drawImage(img,0,0,w,h);
+      current.img=c.toDataURL('image/jpeg',.86); setDirty(); renderAvatar(); renderList();
+    };
+    img.src=reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function exportDB(){
+  const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='fgrade-players-db.json'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+function importDBFile(file){
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      const data=JSON.parse(reader.result);
+      if(!data||!Array.isArray(data.players))throw new Error('格式不对');
+      if(!confirm('导入会替换当前球员库，确定？'))return;
+      const players=data.players.map(p=>normalizePlayer(p,!!(p.builtin||BASE_PLAYERS.some(b=>b.id===p.id))));
+      const byId=new Map(players.map(p=>[p.id,p]));
+      BASE_PLAYERS.forEach(b=>{if(!byId.has(b.id))players.push(normalizePlayer(clone(b),true));});
+      db={version:2,updatedAt:Date.now(),players}; saveDB(); current=null; currentIdx=-1; isNew=false; dirty=false; renderList(); renderForm(); toast('球员库已导入');
+    }catch(e){ toast('导入失败：'+e.message); }
+  };
+  reader.readAsText(file);
+}
+function importBadgeFile(file){
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    const parsed=parseBadgeFile(String(reader.result||''));
+    if(!parsed.length)return toast('没有解析到徽章');
+    catalog=parsed; saveCatalog(); fetchNote='已导入 '+file.name; renderBadgeControls(); renderCatList(); renderBadgeNote(); toast('已导入 '+parsed.length+' 个徽章');
+  };
+  reader.readAsText(file);
+}
+function bind(){
+  $('#newBtn').addEventListener('click',newPlayer);
+  $('#newBtnSide').addEventListener('click',newPlayer);
+  $('#newBtnEmpty').addEventListener('click',newPlayer);
+  $('#fabNew').addEventListener('click',newPlayer);
+  $('#saveBtn').addEventListener('click',savePlayer);
+  $('#saveBtn2').addEventListener('click',savePlayer);
+  $('#deleteBtn').addEventListener('click',deletePlayer);
+  $('#resetBtn').addEventListener('click',resetBuiltin);
+  $('#copyMemoryBtn').addEventListener('click',()=>copySpecial('memory'));
+  $('#copyMomentBtn').addEventListener('click',()=>copySpecial('moment'));
+  $('#copyMemoryTop').addEventListener('click',()=>copySpecial('memory'));
+  $('#copyMomentTop').addEventListener('click',()=>copySpecial('moment'));
+  $('#search').addEventListener('input',renderList);
+  $('#nameInput').addEventListener('input',()=>{updateHead();setDirty();renderList();});
+  $('#posInput').addEventListener('change',()=>{updateHead();setDirty();renderList();});
+  $('#hInput').addEventListener('input',()=>{updateHead();setDirty();});
+  $('#wInput').addEventListener('input',()=>{updateHead();setDirty();});
+  $('#handInput').addEventListener('change',()=>{updateHead();setDirty();renderList();});
+  $('#teamInput').addEventListener('input',()=>{updateHead();setDirty();});
+  $('#priceInput').addEventListener('input',()=>{updateHead();setDirty();renderList();});
+  $('#rarityInput').addEventListener('change',()=>{updateHead();setDirty();renderList();});
+  $('#specialInput').addEventListener('change',()=>{updateHead();setDirty();renderList();});
+  $('#ovrInput').addEventListener('input',()=>{setDirty();});
+  $('#ovrAutoBtn').addEventListener('click',()=>{ if(!current)return; current.ovr=ovrFormula(current); $('#ovrInput').value=current.ovr; setDirty(); });
+  $('#uploadImgBtn').addEventListener('click',()=>$('#imgFile').click());
+  $('#removeImgBtn').addEventListener('click',()=>{if(!current)return;current.img=null;setDirty();renderAvatar();renderList();});
+  $('#imgFile').addEventListener('change',e=>{readImageFile(e.target.files[0]);e.target.value='';});
+  $('#badgeSelect').addEventListener('change',updateBadgeTypeFromSelect);
+  $('#addBadgeBtn').addEventListener('click',addBadge);
+  $('#clearHzBtn').addEventListener('click',()=>{hotSelected.clear();if(current){current.hotzones=[];setDirty();}applyHotClasses();renderHzSelected();});
+  $('#badgeLibBtn').addEventListener('click',()=>{renderCatList();renderBadgeNote();$('#badgeModal').classList.add('on');});
+  $('#closeBadgeModal').addEventListener('click',()=>$('#badgeModal').classList.remove('on'));
+  $('#badgeModal').addEventListener('click',e=>{if(e.target.id==='badgeModal')$('#badgeModal').classList.remove('on');});
+  $('#addCatBtn').addEventListener('click',addCatBadge);
+  $('#importBadgesBtn').addEventListener('click',()=>$('#badgeFile').click());
+  $('#badgeFile').addEventListener('change',e=>{importBadgeFile(e.target.files[0]);e.target.value='';});
+  $('#exportBtn').addEventListener('click',exportDB);
+  $('#importBtn').addEventListener('click',()=>$('#dbFile').click());
+  $('#dbFile').addEventListener('change',e=>{importDBFile(e.target.files[0]);e.target.value='';});
+  $('#tplBtn').addEventListener('click',openTplModal);
+  $('#tplBtnSide').addEventListener('click',openTplModal);
+  $('#closeTplModal').addEventListener('click',closeTplModal);
+  $('#tplModal').addEventListener('click',e=>{if(e.target.id==='tplModal')closeTplModal();});
+  $$('#tplModal [data-tpltab]').forEach(b=>b.addEventListener('click',()=>{tplTab=b.dataset.tpltab;renderTpls();}));
+  $('#tplGrid').addEventListener('click',e=>{
+    const btn=e.target.closest('button'); if(!btn)return;
+    let i=null;
+    if(btn.dataset.tplNew!==undefined)i=Number(btn.dataset.tplNew);
+    else if(btn.dataset.tplApply!==undefined)i=Number(btn.dataset.tplApply);
+    else if(btn.dataset.tplBatch!==undefined)i=Number(btn.dataset.tplBatch);
+    if(i===null||!Number.isInteger(i)||!TEMPLATES[i])return;
+    const tpl=TEMPLATES[i];
+    if(btn.dataset.tplNew!==undefined)newFromTemplate(tpl);
+    else if(btn.dataset.tplApply!==undefined)applyTemplate(tpl);
+    else batchTemplate(tpl);
+  });
+  window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
+}
+async function init(){
+  let d=null;
+  try{
+    const res=await fetchJSON('/api/players',4500);
+    if(res.ok){ const s=await res.json(); if(s&&Array.isArray(s.players)){ d=s; serverMode=true; } }
+  }catch(e){}
+  if(d){ db=prepareDB(d); try{ localStorage.setItem(DB_KEY,JSON.stringify(db)); }catch(e){} }
+  else { db=loadDB(); serverMode=false; }
+  saveDB();
+  renderList();
+  bind();
+  loadCatalog();
+  renderBadgeNote();
+  if(db.players.length){ current=normalizePlayer(clone(db.players[0]),db.players[0].builtin); currentIdx=0; hotSelected=new Set(current.hotzones); renderForm(); renderList(); }
+}
+init();
+})();
+</script>
+</body>
+</html>

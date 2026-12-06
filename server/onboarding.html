@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>F GRADE · 创建球队</title>
+<style>
+  :root{--bg:#05080f;--ink:#eaf1fb;--dim:#7f93aa;--gold:#f0b429;--blue:#2f6bd8;--line:rgba(120,170,255,.18)}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:
+      radial-gradient(1100px 650px at 25% -10%, rgba(47,107,216,.24), transparent 60%),
+      radial-gradient(900px 600px at 85% 110%, rgba(155,109,255,.18), transparent 60%),
+      var(--bg);
+    color:var(--ink);display:flex;align-items:center;justify-content:center;padding:24px;min-height:100vh;
+    font-family:"PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+  }
+  .wrap{width:100%;max-width:460px}
+  .step{display:flex;align-items:center;gap:8px;margin-bottom:18px}
+  .dot{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;
+    background:rgba(47,107,216,.9);color:#fff;font:700 12px/1 var(--ui)}
+  .bar{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.1)}
+  .bar.on{background:linear-gradient(90deg,#4d8bff,#8fc0ff)}
+  .card{
+    background:linear-gradient(180deg,rgba(14,22,38,.92),rgba(7,11,20,.94));
+    border:1px solid var(--line);border-radius:18px;padding:26px 24px;
+    box-shadow:0 24px 60px rgba(0,0,0,.55);backdrop-filter:blur(10px);
+  }
+  h1{font-size:21px;letter-spacing:1px;font-weight:800;margin-bottom:6px}
+  .lead{font-size:12.5px;color:var(--dim);line-height:1.7;margin-bottom:20px}
+  .row{margin-bottom:14px}
+  .row label{display:flex;align-items:baseline;justify-content:space-between;font-size:11.5px;color:#9fb0c4;margin-bottom:7px}
+  .row label i{font-style:normal;font-size:10.5px;color:#5d6c7f}
+  .row input{
+    width:100%;height:48px;border-radius:11px;border:1px solid var(--line);
+    background:rgba(0,0,0,.38);color:#fff;padding:0 14px;font-size:16px;outline:none;transition:.16s;
+  }
+  .row input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(47,107,216,.2)}
+  .row input::placeholder{color:#4c5a6b;font-size:14px}
+  .team-input{font-weight:700;letter-spacing:1px}
+  .btn{
+    width:100%;height:50px;border:0;border-radius:12px;cursor:pointer;font-size:15px;font-weight:800;letter-spacing:1px;
+    background:linear-gradient(180deg,#f5c451,#d99a22);color:#2a1600;box-shadow:0 10px 26px rgba(240,180,41,.3);transition:.16s;
+  }
+  .btn:hover{box-shadow:0 12px 32px rgba(240,180,41,.44)}
+  .btn:active{transform:scale(.985)}
+  .btn[disabled]{opacity:.5;cursor:not-allowed;box-shadow:none}
+  .msg{margin-bottom:14px;padding:10px 12px;border-radius:9px;font-size:12px;line-height:1.6;display:none}
+  .msg.err{display:block;background:rgba(224,58,47,.12);border:1px solid rgba(224,58,47,.4);color:#ff9d92}
+  .msg.ok{display:block;background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.35);color:#7ee2a8}
+  .tips{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
+  .tips b{display:block;font-size:11px;color:#9fb0c4;margin-bottom:7px;letter-spacing:.5px}
+  .tips ul{list-style:none;font-size:11px;color:#6b7d92;line-height:2}
+  .tips li::before{content:"· ";color:var(--gold)}
+  .skip{display:block;width:100%;margin-top:12px;background:none;border:0;color:#6b7d92;font-size:12px;cursor:pointer;padding:8px}
+  .skip:hover{color:#ff9d92}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="step">
+    <span class="dot">1</span><span class="bar on"></span>
+    <span class="dot">2</span><span class="bar"></span>
+    <span class="dot">3</span>
+  </div>
+
+  <div class="card">
+    <h1>创建你的球队</h1>
+    <div class="lead">取个队名，排行榜上就是它了。<br>之后可以在设置里随时修改。</div>
+
+    <div class="msg" id="msg"></div>
+
+    <div class="row">
+      <label>队伍名 <i>2-12 字</i></label>
+      <input id="team" class="team-input" maxlength="12" placeholder="例如：巅峰火箭队" autocomplete="off">
+    </div>
+    <div class="row">
+      <label>你的昵称 <i>玩家名，排行榜显示</i></label>
+      <input id="nickname" maxlength="16" placeholder="例如：篮球老炮" autocomplete="nickname">
+    </div>
+
+    <button class="btn" id="submit" type="button">创建并开始</button>
+    <button class="skip" id="logout" type="button">换个账号登录</button>
+
+    <div class="tips">
+      <b>小提示</b>
+      <ul>
+        <li>队伍名会出现在战力排行榜上</li>
+        <li>存档绑定在本机与云端，换设备登录同一手机号即可继续</li>
+        <li>密码请牢记，忘记后只能重新注册</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var msg = $('msg');
+  function show(t,k){ msg.className='msg '+(k||'err'); msg.textContent=t; }
+  function hide(){ msg.className='msg'; }
+
+  function boot(){
+    fetch('/api/me',{credentials:'same-origin',cache:'no-store'})
+      .then(function(r){ return r.ok?r.json():null; })
+      .then(function(u){
+        if(!u){ location.href='/login.html'; return; }
+        if(u.team){ $('team').value=u.team; $('nickname').value=u.nickname; }
+      })
+      .catch(function(){});
+  }
+  boot();
+
+  $('submit').addEventListener('click', function(){
+    var team = ($('team').value||'').trim();
+    var nickname = ($('nickname').value||'').trim();
+    if(team.length < 2){ show('队伍名至少 2 个字'); $('team').focus(); return; }
+    if(team.length > 12){ show('队伍名最多 12 个字'); return; }
+    if(nickname.length > 16){ show('昵称最多 16 个字'); return; }
+    var btn=$('submit'); btn.disabled=true; btn.textContent='创建中…';
+    fetch('/api/profile',{
+      method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',
+      body:JSON.stringify({team:team,nickname:nickname})
+    })
+      .then(function(r){ return r.json().then(function(d){return{ok:r.ok,d:d};}); })
+      .then(function(res){
+        if(!res.ok) throw new Error(res.d && res.d.error || '创建失败');
+        location.href='/';
+      })
+      .catch(function(e){
+        show(e.message||'网络错误');
+        btn.disabled=false; btn.textContent='创建并开始';
+      });
+  });
+
+  $('logout').addEventListener('click', function(){
+    if(confirm('确定返回登录页？')) location.href='/auth/logout';
+  });
+})();
+</script>
+</body>
+</html>

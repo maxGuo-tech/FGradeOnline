@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>F GRADE · 创建球队</title>
+<style>
+  :root{--bg:#05080f;--ink:#eaf1fb;--dim:#7f93aa;--gold:#f0b429;--blue:#2f6bd8;--line:rgba(120,170,255,.18)}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:radial-gradient(1100px 650px at 25% -10%,rgba(47,107,216,.24),transparent 60%),
+       radial-gradient(900px 600px at 85% 110%,rgba(155,109,255,.18),transparent 60%),var(--bg);
+    color:var(--ink);display:flex;align-items:center;justify-content:center;padding:24px;min-height:100vh;
+    font-family:"PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif}
+  .wrap{width:100%;max-width:460px}
+  .card{background:linear-gradient(180deg,rgba(14,22,38,.92),rgba(7,11,20,.94));border:1px solid var(--line);
+    border-radius:18px;padding:26px 24px;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+  h1{font-size:21px;letter-spacing:1px;font-weight:800;margin-bottom:6px}
+  .lead{font-size:12.5px;color:var(--dim);line-height:1.7;margin-bottom:20px}
+  .row{margin-bottom:14px}
+  .row label{display:flex;justify-content:space-between;align-items:baseline;font-size:11.5px;color:#9fb0c4;margin-bottom:7px}
+  .row label i{font-style:normal;font-size:10.5px;color:#5d6c7f}
+  .row input{width:100%;height:48px;border-radius:11px;border:1px solid var(--line);background:rgba(0,0,0,.38);
+    color:#fff;padding:0 14px;font-size:16px;outline:none}
+  .row input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(47,107,216,.2)}
+  .team-input{font-weight:700;letter-spacing:1px}
+  .btn{width:100%;height:50px;border:0;border-radius:12px;cursor:pointer;font-size:15px;font-weight:800;letter-spacing:1px;
+    background:linear-gradient(180deg,#f5c451,#d99a22);color:#2a1600;box-shadow:0 10px 26px rgba(240,180,41,.3)}
+  .btn[disabled]{opacity:.5;cursor:not-allowed;box-shadow:none}
+  .msg{display:none;margin-bottom:14px;padding:10px 12px;border-radius:9px;font-size:12px;line-height:1.6}
+  .msg.err{display:block;background:rgba(224,58,47,.12);border:1px solid rgba(224,58,47,.4);color:#ff9d92}
+  .skip{display:block;width:100%;margin-top:12px;background:none;border:0;color:#6b7d92;font-size:12px;cursor:pointer;padding:8px}
+  .skip:hover{color:#ff9d92}
+  .tips{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line);font-size:11px;color:#6b7d92;line-height:2}
+  .tips b{display:block;font-size:11px;color:#9fb0c4;margin-bottom:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <h1>创建你的球队</h1>
+    <div class="lead">取个队名，排行榜上就是它了。之后可在游戏内「账号设置」里修改。</div>
+    <div class="msg" id="msg"></div>
+    <div class="row"><label>队伍名 <i>2-12 字</i></label><input id="team" class="team-input" maxlength="12" placeholder="例如：巅峰火箭队" autocomplete="off"></div>
+    <div class="row"><label>你的昵称 <i>排行榜显示</i></label><input id="nickname" maxlength="16" placeholder="例如：篮球老炮"></div>
+    <button class="btn" id="submit" type="button">创建并开始</button>
+    <button class="skip" id="logout" type="button">换个账号</button>
+    <div class="tips"><b>小提示</b>· 队伍名会出现在战力排行榜上<br>· 存档保存在云端，换设备登录同一邮箱即可继续<br>· 密码请牢记，忘记后目前无法找回</div>
+  </div>
+</div>
+
+<script src="supabase.min.js"></script>
+<script src="supabase-config.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var msg = $('msg');
+  function show(t) { msg.className = 'msg err'; msg.textContent = t; }
+  var okCfg = window.SUPABASE_URL && window.SUPABASE_URL.indexOf('YOUR-PROJECT') === -1;
+  if (!okCfg) { show('尚未配置 Supabase'); $('submit').disabled = true; return; }
+  var sb = supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+
+  sb.auth.getSession().then(function (r) {
+    if (!r.data.session) { location.href = 'login.html'; return; }
+    var meta = (r.data.session.user.user_metadata || {});
+    if (meta.nickname) document.getElementById('nickname').value = meta.nickname;
+    /* 已有队名直接进游戏 */
+    sb.from('profiles').select('team').eq('id', r.data.session.user.id).maybeSingle()
+      .then(function (pr) {
+        if (pr.data && pr.data.team) location.href = 'index.html';
+      });
+  });
+
+  $('submit').addEventListener('click', function () {
+    var team = ($('team').value || '').trim();
+    var nickname = ($('nickname').value || '').trim();
+    if (team.length < 2) { show('队伍名至少 2 个字'); $('team').focus(); return; }
+    if (team.length > 12) { show('队伍名最多 12 个字'); return; }
+    var btn = $('submit');
+    btn.disabled = true; btn.textContent = '创建中…';
+    sb.auth.getSession().then(function (r) {
+      var uid = r.data.session.user.id;
+      return sb.from('profiles').upsert({ id: uid, team: team, nickname: nickname, updated_at: new Date().toISOString() });
+    }).then(function (r2) {
+      if (r2.error) throw new Error(r2.error.message);
+      location.href = 'index.html';
+    }).catch(function (e) {
+      show(e.message || '创建失败');
+      btn.disabled = false; btn.textContent = '创建并开始';
+    });
+  });
+
+  $('logout').addEventListener('click', function () {
+    sb.auth.signOut().then(function () { location.href = 'login.html'; });
+  });
+})();
+</script>
+</body>
+</html>

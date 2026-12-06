@@ -1,0 +1,798 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>F GRADE · 球员卡册</title>
+<style>
+:root{
+  --bg:#05070d;--bg2:#0a1020;--panel:rgba(12,22,40,.78);--line:rgba(120,160,230,.16);
+  --ink:#edf3ff;--dim:#8fa3c4;--dim2:#5d7192;--gold:#ffcf4a;--green:#5be0a0;--purple:#b184ff;
+  --silver:#c7d2e5;--memory:#7fe4ff;--moment:#ff9ed6;--danger:#ff7d7d;
+  --display:"Arial Black","Microsoft YaHei","PingFang SC",sans-serif;
+  --sans:"Microsoft YaHei","PingFang SC","Noto Sans SC",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);min-height:100dvh;overflow-x:hidden;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:-3;pointer-events:none;
+  background:
+    radial-gradient(900px 600px at 10% -10%,rgba(108,76,255,.24),transparent 62%),
+    radial-gradient(800px 500px at 90% 4%,rgba(34,184,255,.14),transparent 60%),
+    radial-gradient(900px 700px at 50% 115%,rgba(255,180,70,.10),transparent 60%),
+    linear-gradient(180deg,#05070d 0%,#070b15 50%,#04060b 100%);
+}
+body::after{
+  content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;opacity:.35;
+  background-image:linear-gradient(rgba(120,160,230,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(120,160,230,.055) 1px,transparent 1px);
+  background-size:64px 64px;mask-image:radial-gradient(ellipse at 50% 0%,#000 15%,transparent 78%);
+}
+#stars{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.8}
+.aurora{position:fixed;z-index:-2;pointer-events:none;filter:blur(70px);opacity:.28;border-radius:50%}
+.aurora.a{width:420px;height:420px;left:-140px;top:180px;background:#5e3dff;animation:drift 18s ease-in-out infinite}
+.aurora.b{width:360px;height:360px;right:-120px;top:520px;background:#1b9bff;animation:drift 24s ease-in-out infinite reverse}
+@keyframes drift{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(50px,-30px,0) scale(1.12)}}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1460px;margin:0 auto;padding:18px 26px 70px;position:relative;z-index:1}
+.top{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 0 12px;background:linear-gradient(180deg,rgba(5,7,13,.92),rgba(5,7,13,.55),transparent);backdrop-filter:blur(10px)}
+.brand{font:900 14px/1 var(--display);letter-spacing:3px;color:#fff;display:flex;align-items:baseline;gap:10px;white-space:nowrap}
+.brand em{font:700 9px/1 var(--sans);letter-spacing:3px;color:var(--purple);font-style:normal}
+.top-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.sync{display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:rgba(10,18,34,.7);border-radius:999px;padding:7px 11px;font-size:10px;color:var(--dim);white-space:nowrap}
+.sync .dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green);animation:pulse 2.2s infinite}
+.sync.local .dot{background:var(--gold);box-shadow:0 0 12px var(--gold)}
+.sync.off .dot{background:var(--danger);box-shadow:0 0 12px var(--danger)}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.72)}}
+.icon{border:1px solid var(--line);background:rgba(10,18,34,.7);width:32px;height:32px;border-radius:9px;color:var(--dim);font-size:15px;display:flex;align-items:center;justify-content:center}
+.icon:hover{color:#fff;border-color:rgba(177,132,255,.55)}
+.link{border:1px solid var(--line);background:rgba(10,18,34,.7);border-radius:9px;padding:8px 11px;font-size:10px;font-weight:700;color:var(--dim)}
+.link:hover{color:#fff;border-color:rgba(177,132,255,.55)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(380px,.8fr);gap:34px;align-items:center;padding:46px 0 40px;min-height:440px}
+.kicker{font-size:10px;letter-spacing:4px;color:var(--purple);font-weight:800;margin-bottom:14px}
+.hero h1{font:900 clamp(54px,7vw,104px)/.88 var(--display);letter-spacing:-2px;margin:0;text-shadow:0 10px 60px rgba(0,0,0,.55)}
+.hero h1 span{display:block;background:linear-gradient(100deg,#fff 0%,#cdb9ff 38%,#7fe4ff 68%,#ffcf4a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 24px rgba(177,132,255,.25))}
+.hero p{max-width:500px;color:var(--dim);font-size:12px;line-height:1.9;margin:18px 0 0}
+.hero-stats{display:flex;gap:0;flex-wrap:wrap;margin-top:26px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0}
+.hero-stats div{padding:0 22px;border-right:1px solid var(--line);min-width:86px}
+.hero-stats div:first-child{padding-left:0}
+.hero-stats div:last-child{border-right:0}
+.hero-stats b{display:block;font:900 28px/1 var(--display);color:#fff;letter-spacing:-1px}
+.hero-stats span{display:block;font-size:9px;letter-spacing:2px;color:var(--dim2);margin-top:5px}
+.hero-actions{display:flex;gap:8px;margin-top:22px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:rgba(12,22,40,.8);border-radius:10px;padding:10px 15px;font-size:11px;font-weight:800;color:var(--dim);display:inline-flex;align-items:center;gap:7px}
+.btn:hover{border-color:rgba(177,132,255,.55);color:#fff}
+.btn.primary{border-color:rgba(255,207,74,.35);background:linear-gradient(135deg,#ffe184,#f0a91e);color:#241700;box-shadow:0 8px 26px rgba(255,180,50,.18)}
+.btn.primary:hover{filter:brightness(1.06);color:#241700}
+.btn.ghost{background:transparent}
+.featured{position:relative;min-height:420px;display:flex;align-items:center;justify-content:center;perspective:1200px}
+.featured-card{
+  position:relative;width:min(360px,84%);border-radius:22px;padding:2px;cursor:pointer;
+  background:linear-gradient(135deg,var(--q,#b184ff),rgba(255,255,255,.14),var(--q,#b184ff));
+  box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 70px var(--glow,rgba(177,132,255,.22));
+  transform:rotateY(-9deg) rotateX(4deg);transition:transform .5s ease;
+}
+.featured-card:hover{transform:rotateY(-2deg) rotateX(1deg) translateY(-6px)}
+.featured-card::after{content:"";position:absolute;inset:-2px;border-radius:24px;background:conic-gradient(from 180deg,transparent,var(--q,#b184ff),transparent 45%);opacity:.7;z-index:-1;animation:spin 8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.featured-inner{position:relative;border-radius:20px;overflow:hidden;background:#080d18;padding:14px}
+.featured-art{position:relative;border-radius:13px;overflow:hidden;background:radial-gradient(circle at 50% 30%,rgba(177,132,255,.22),#070b14 70%);aspect-ratio:1.23;display:flex;align-items:center;justify-content:center}
+.featured-art img{width:100%;height:100%;object-fit:contain;display:block}
+.featured-art .ph{font:900 76px/1 var(--display);color:rgba(255,255,255,.16)}
+.featured-art::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.22) 46%,transparent 60%);transform:translateX(-120%);animation:sheen 5s ease-in-out infinite}
+@keyframes sheen{0%,55%{transform:translateX(-120%)}75%,100%{transform:translateX(120%)}}
+.featured-label{position:absolute;left:12px;top:12px;font:900 8px/1 var(--sans);letter-spacing:2px;color:#0b0712;background:var(--q,#b184ff);padding:6px 8px;border-radius:5px;z-index:2}
+.featured-name{margin-top:11px;font:900 20px/1.2 var(--display);letter-spacing:.3px}
+.featured-meta{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:5px;font-size:9px;color:var(--dim)}
+.featured-ovr{font:900 26px/1 var(--display);color:var(--q,#b184ff)}
+.featured-stats{display:flex;gap:4px;margin-top:9px;flex-wrap:wrap}
+.featured-stats span{font-size:8.5px;color:var(--dim);border:1px solid var(--line);border-radius:4px;padding:3px 5px;background:rgba(255,255,255,.03)}
+.featured-stats b{font:900 10px/1 var(--display);margin-left:4px}
+.collection{padding-top:8px}
+.collection-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:14px;flex-wrap:wrap}
+.eyebrow{font-size:9px;letter-spacing:3px;color:var(--dim2);font-weight:800}
+.collection-head h2{font:900 28px/1.1 var(--display);margin:5px 0 0;letter-spacing:-.5px}
+.collection-head .legend{margin:7px 0 0}
+.result{font-size:10px;color:var(--dim);border:1px solid var(--line);background:rgba(12,22,40,.6);border-radius:999px;padding:7px 12px}
+.filter-panel{border:1px solid var(--line);background:linear-gradient(180deg,rgba(13,24,44,.85),rgba(7,12,23,.8));border-radius:16px;padding:12px;margin-bottom:16px;backdrop-filter:blur(12px)}
+.filter-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.search{flex:1;min-width:220px;position:relative}
+.search input{width:100%;border:1px solid var(--line);background:#070d19;border-radius:9px;padding:10px 12px 10px 34px;font-size:11px;outline:none;color:var(--ink)}
+.search input:focus{border-color:rgba(177,132,255,.6);box-shadow:0 0 0 3px rgba(177,132,255,.08)}
+.search::before{content:"⌕";position:absolute;left:12px;top:50%;transform:translateY(-52%);color:var(--dim2);font-size:15px}
+select{border:1px solid var(--line);background:#070d19;border-radius:9px;padding:9px 11px;font-size:10px;color:var(--dim);outline:none}
+select:focus{border-color:rgba(177,132,255,.6)}
+.chip-groups{display:flex;flex-direction:column;gap:6px}
+.chip-group{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.chip-label{font-size:8.5px;color:var(--dim2);letter-spacing:1.5px;width:42px;flex:none}
+.chip{border:1px solid rgba(120,160,230,.14);background:rgba(8,14,26,.7);border-radius:999px;padding:6px 9px;font-size:9px;color:var(--dim);font-weight:700;transition:.16s}
+.chip small{opacity:.55;margin-left:4px;font-weight:400}
+.chip:hover{border-color:rgba(177,132,255,.45);color:#fff}
+.chip.on{background:linear-gradient(135deg,rgba(177,132,255,.25),rgba(90,200,255,.12));border-color:rgba(177,132,255,.7);color:#fff;box-shadow:0 0 18px rgba(177,132,255,.14)}
+.chip.fav.on{background:linear-gradient(135deg,rgba(255,110,190,.22),rgba(255,207,74,.12));border-color:rgba(255,150,210,.6)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(228px,1fr));gap:13px}
+.card{position:relative;border-radius:16px;padding:1px;background:linear-gradient(145deg,var(--q,#b184ff),rgba(255,255,255,.08) 42%,rgba(255,255,255,.04) 62%,var(--q,#b184ff));cursor:pointer;transform-style:preserve-3d;transition:transform .18s ease,box-shadow .18s ease;will-change:transform;isolation:isolate}
+.card:hover{box-shadow:0 22px 46px rgba(0,0,0,.55),0 0 34px var(--glow,rgba(177,132,255,.14));z-index:2}
+.card-inner{position:relative;height:100%;border-radius:15px;background:linear-gradient(180deg,#0b1322 0%,#070c16 100%);overflow:hidden;padding:9px;display:flex;flex-direction:column;gap:7px}
+.card-inner::before{content:"";position:absolute;inset:0;background:radial-gradient(120px 80px at 20% 0%,var(--glow,rgba(177,132,255,.12)),transparent 70%);pointer-events:none}
+.card-top{display:flex;align-items:center;justify-content:space-between;gap:7px;position:relative;z-index:1}
+.card-ovr{font:900 18px/1 var(--display);color:var(--q,#b184ff);letter-spacing:-.5px}
+.card-ovr small{font:700 6.5px/1 var(--sans);letter-spacing:1.5px;color:var(--dim2);display:block;margin-bottom:3px}
+.card-tags{display:flex;gap:3px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.qt{font-size:7px;font-weight:900;border:1px solid;border-radius:4px;padding:2px 4px;line-height:1.2;letter-spacing:.5px}
+.qt.purple{color:#dcc9ff;border-color:rgba(177,132,255,.55);background:rgba(177,132,255,.12)}
+.qt.gold{color:#ffe08a;border-color:rgba(255,207,74,.5);background:rgba(255,207,74,.1)}
+.qt.silver{color:#e3ebf9;border-color:rgba(199,210,229,.45);background:rgba(199,210,229,.09)}
+.qt.memory{color:#a9f1ff;border-color:rgba(127,228,255,.55);background:rgba(127,228,255,.1)}
+.qt.moment{color:#ffc3e6;border-color:rgba(255,158,214,.55);background:rgba(255,158,214,.1)}
+.card-art{position:relative;border-radius:10px;overflow:hidden;aspect-ratio:1.23;background:radial-gradient(circle at 50% 30%,var(--glow,rgba(177,132,255,.14)),#060a12 72%);display:flex;align-items:center;justify-content:center}
+.card-art img{width:100%;height:100%;object-fit:contain;display:block;transform:scale(1.01)}
+.card-art .ph{font:900 58px/1 var(--display);color:rgba(255,255,255,.14)}
+.ph-card{position:absolute;inset:0;overflow:hidden;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 38%,var(--glow,rgba(177,132,255,.18)),transparent 66%)}
+.ph-card::before{content:"";position:absolute;width:170%;height:170%;border:1px solid rgba(255,255,255,.055);border-radius:50%;transform:rotate(-18deg)}
+.ph-card::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 1px,transparent 1px 14px);opacity:.5;mask-image:radial-gradient(circle at 50% 40%,#000 20%,transparent 75%)}
+.ph-brand{position:absolute;left:10px;top:9px;font:900 6px/1 var(--sans);letter-spacing:2px;color:rgba(255,255,255,.38);z-index:1}
+.ph-pos{position:absolute;right:10px;top:9px;font:900 8px/1 var(--display);color:var(--q,#b184ff);opacity:.85;z-index:1}
+.ph-ring{position:absolute;width:118px;height:118px;border:1px solid var(--q,#b184ff);opacity:.26;border-radius:50%;box-shadow:0 0 45px var(--glow,rgba(177,132,255,.18)),inset 0 0 28px rgba(255,255,255,.04)}
+.ph-initial{position:relative;z-index:1;font:900 70px/1 var(--display);letter-spacing:-2px;background:linear-gradient(145deg,#fff 5%,var(--q,#b184ff) 68%,rgba(255,255,255,.55));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 20px var(--glow,rgba(177,132,255,.2)))}
+.ph-note{position:absolute;left:10px;bottom:9px;font:700 6px/1 var(--sans);letter-spacing:2px;color:rgba(255,255,255,.26);z-index:1}
+.ph-num{position:absolute;right:10px;bottom:7px;font:900 15px/1 var(--display);color:rgba(255,255,255,.12);z-index:1}
+.card-art img,.featured-art img,.detail-art img{position:relative;z-index:2}
+
+.card-art::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.13) 47%,transparent 58%);transform:translateX(-130%);transition:transform .7s ease}
+.card:hover .card-art::after{transform:translateX(130%)}
+.card-new{position:absolute;left:7px;top:7px;z-index:3;font:900 7px/1 var(--sans);letter-spacing:1.5px;color:#08101c;background:linear-gradient(135deg,#7fe4ff,#b184ff);padding:4px 6px;border-radius:4px;box-shadow:0 0 16px rgba(127,228,255,.4)}
+.card-fav{position:absolute;right:7px;top:7px;z-index:3;width:24px;height:24px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:rgba(4,8,15,.62);color:rgba(255,255,255,.65);font-size:12px;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px)}
+.card-fav:hover,.card-fav.on{color:#ff9ed6;border-color:rgba(255,158,214,.6);box-shadow:0 0 16px rgba(255,158,214,.18)}
+.card-ribbon{position:absolute;left:-32px;top:14px;transform:rotate(-45deg);width:112px;text-align:center;font:900 7px/1 var(--sans);letter-spacing:2px;padding:4px 0;z-index:3;color:#061018;background:var(--memory)}
+.card.moment .card-ribbon{background:var(--moment);color:#1a0610}
+.card.memory .card-ribbon{background:var(--memory);color:#061018}
+.card-name{font:900 14px/1.25 var(--display);letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative;z-index:1}
+.card-sub{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:8.5px;color:var(--dim2);position:relative;z-index:1}
+.card-sub b{color:var(--dim);font-weight:700}
+.card-mini{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:1px;position:relative;z-index:1}
+.mini-stat{border:1px solid rgba(120,160,230,.12);background:rgba(4,9,17,.55);border-radius:6px;padding:5px 5px 4px;min-width:0}
+.mini-stat span{display:block;font-size:7px;color:var(--dim2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini-stat b{display:block;font:900 13px/1 var(--display);margin-top:3px}
+.card-foot .cf-price{color:#ffcf4a;font-weight:800;letter-spacing:.2px;white-space:nowrap}
+.cf-price.ticket,.fm-price.ticket,.meta-price b.ticket,.radar-legend b.ticket{color:#c9a6ff}
+.cf-price.none,.fm-price.none,.meta-price b.none,.radar-legend b.none{color:#6b7d92;font-weight:600}
+.featured-meta .fm-price{color:#ffcf4a;font-weight:800;white-space:nowrap;margin-left:auto}
+.card-foot{display:flex;align-items:center;justify-content:space-between;gap:5px;border-top:1px solid rgba(120,160,230,.1);padding-top:6px;margin-top:auto;font-size:7.5px;color:var(--dim2);position:relative;z-index:1}
+.card-foot i{font-style:normal;color:var(--dim)}
+.card.r-purple{--q:#b184ff;--glow:rgba(177,132,255,.2)}
+.card.r-gold{--q:#ffcf4a;--glow:rgba(255,207,74,.16)}
+.card.r-silver{--q:#c7d2e5;--glow:rgba(199,210,229,.13)}
+.card.memory{background:linear-gradient(145deg,#7fe4ff,rgba(255,255,255,.07) 45%,#7fe4ff)}
+.card.moment{background:linear-gradient(145deg,#ff9ed6,rgba(255,255,255,.07) 45%,#ff9ed6)}
+.stat-low{color:#7c879b!important}
+.stat-mid{color:var(--green)!important}
+.stat-high{color:var(--purple)!important}
+.legend{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:8.5px;color:var(--dim2);margin:0 0 10px}
+.legend i{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:4px;vertical-align:1px}
+.legend .l1{background:#7c879b}.legend .l2{background:var(--green)}.legend .l3{background:var(--purple)}
+.empty{border:1px dashed rgba(120,160,230,.25);border-radius:18px;padding:64px 20px;text-align:center;color:var(--dim);font-size:12px}
+.empty b{display:block;font:900 22px/1.2 var(--display);color:#fff;margin-bottom:7px}
+.overlay{position:fixed;inset:0;z-index:100;display:none;background:rgba(2,5,10,.86);backdrop-filter:blur(18px);overflow-y:auto;padding:28px 18px 60px}
+.overlay.on{display:block}
+.overlay::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(800px 500px at 50% 0%,rgba(177,132,255,.16),transparent 70%)}
+.detail-shell{position:relative;max-width:1180px;margin:0 auto;display:grid;grid-template-columns:360px minmax(0,1fr);gap:26px;align-items:start}
+.detail-shell>.close{position:fixed;right:22px;top:18px;z-index:110;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(8,14,26,.85);color:#fff;font-size:20px;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(10px)}
+.detail-shell>.nav{position:fixed;top:50%;transform:translateY(-50%);z-index:110;width:42px;height:52px;border:1px solid rgba(255,255,255,.14);background:rgba(8,14,26,.8);color:#fff;font-size:26px;border-radius:12px;backdrop-filter:blur(8px)}
+.detail-shell>.nav:hover{border-color:rgba(177,132,255,.6)}
+.detail-shell>.nav.prev{left:18px}.detail-shell>.nav.next{right:18px}
+.detail-card{position:sticky;top:24px;border-radius:20px;padding:1px;background:linear-gradient(145deg,var(--q,#b184ff),rgba(255,255,255,.11) 45%,var(--q,#b184ff));box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 70px var(--glow,rgba(177,132,255,.18))}
+.detail-card-inner{border-radius:19px;background:linear-gradient(180deg,#0b1424,#060b14);padding:14px}
+.detail-art{position:relative;border-radius:13px;overflow:hidden;aspect-ratio:1.23;background:radial-gradient(circle at 50% 30%,var(--glow,#b184ff),#060a12 75%);display:flex;align-items:center;justify-content:center}
+.detail-art img{width:100%;height:100%;object-fit:contain;display:block}
+.detail-art .ph{font:900 84px/1 var(--display);color:rgba(255,255,255,.14)}
+.detail-art::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.14) 48%,transparent 58%);transform:translateX(-130%);animation:sheen 6s ease-in-out infinite}
+.detail-name{font:900 24px/1.2 var(--display);margin-top:12px;letter-spacing:.2px}
+.detail-sub{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px}
+.detail-sub span{font-size:8px;border:1px solid rgba(120,160,230,.16);border-radius:4px;padding:3px 5px;color:var(--dim);background:rgba(255,255,255,.03)}
+.detail-sub .big{font:900 26px/1 var(--display);color:var(--q,#b184ff);border:0;background:none;padding:0;margin-left:auto}
+.detail-ovr-label{font:700 7px/1 var(--sans);letter-spacing:2px;color:var(--dim2);margin-top:7px}
+.detail-meta{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:12px;border-top:1px solid rgba(120,160,230,.12);padding-top:10px}
+.detail-meta div{font-size:8.5px;color:var(--dim2);border:1px solid rgba(120,160,230,.09);border-radius:6px;padding:5px 7px;background:rgba(4,9,17,.45)}
+.detail-meta b{display:block;color:var(--ink);font-size:10px;margin-top:3px;font-weight:700}
+.detail-meta .meta-price{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;background:rgba(255,207,74,.07);border-color:rgba(255,207,74,.28)}
+.detail-meta .meta-price b{color:#ffcf4a;font-size:13px;margin-top:0;font-style:italic;letter-spacing:.3px}
+.detail-fav{margin-top:11px;width:100%;border:1px solid rgba(255,158,214,.28);background:rgba(255,158,214,.07);color:#ffb8e2;border-radius:8px;padding:8px;font-size:10px;font-weight:800}
+.detail-fav.on{background:rgba(255,158,214,.18);border-color:rgba(255,158,214,.7)}
+.detail-body{min-width:0;border:1px solid var(--line);border-radius:20px;background:linear-gradient(180deg,rgba(12,22,40,.72),rgba(6,11,21,.7));padding:18px;backdrop-filter:blur(10px)}
+.detail-body-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.detail-body h3{font:900 15px/1.2 var(--display);margin:0;letter-spacing:.3px}
+.detail-body .sub{font-size:9px;color:var(--dim2);margin:4px 0 0}
+.panel{border:1px solid rgba(120,160,230,.12);border-radius:13px;background:rgba(4,9,17,.42);padding:13px;margin-bottom:11px}
+.panel-title{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:9px;letter-spacing:2px;color:var(--dim);font-weight:800;margin-bottom:10px}
+.panel-title span{color:var(--dim2);letter-spacing:0;font-weight:400;font-size:8px}
+.detail-top{display:grid;grid-template-columns:260px minmax(0,1fr);gap:16px;align-items:center}
+.radar-wrap{display:flex;align-items:center;justify-content:center}
+.radar-svg{width:250px;height:250px;overflow:visible}
+.radar-label{font:700 8px/1 var(--sans);fill:#8fa3c4;letter-spacing:.5px}
+.radar-val{font:900 8px/1 var(--display);fill:#eaf2ff}
+.radar-legend{display:flex;flex-direction:column;gap:8px;font-size:9px;color:var(--dim);line-height:1.5}
+.radar-legend b{color:#fff;font-size:13px;display:block;font-family:var(--display)}
+.radar-legend .rq{color:var(--q,#b184ff);font-weight:900}
+.attr-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.attr-group{border:1px solid rgba(120,160,230,.09);border-radius:9px;padding:8px;background:rgba(3,7,14,.35)}
+.attr-group h4{font-size:9px;color:#cfe0ff;margin:0 0 6px;letter-spacing:.5px}
+.attr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 8px}
+.attr-row{display:flex;align-items:center;gap:5px;font-size:8.5px;color:var(--dim2);padding:4px 0;border-bottom:1px solid rgba(120,160,230,.055)}
+.attr-row span{width:40px;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.attr-row b{font:900 11px/1 var(--display);margin-left:auto;white-space:nowrap}
+.attr-row .bar{width:38px;height:3px;border-radius:2px;background:rgba(255,255,255,.06);overflow:hidden;flex:none}
+.attr-row .bar i{display:block;height:100%;border-radius:2px;background:currentColor;opacity:.65}
+.badge-groups{display:flex;flex-direction:column;gap:8px;max-height:300px;overflow:auto;padding-right:3px}
+.badge-group-title{font-size:8px;letter-spacing:2px;color:var(--dim2);margin-bottom:5px}
+.badge-list{display:flex;flex-wrap:wrap;gap:4px}
+.bchip{display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(120,160,230,.14);border-radius:6px;padding:4px 6px;background:rgba(8,14,26,.7);font-size:8.5px;color:var(--dim)}
+.bchip .tier{font:900 6.5px/1 var(--sans);border-radius:3px;padding:2px 4px;color:#160f05}
+.tier-bronze{background:#c47a45}.tier-silver1{background:#aeb9ca;color:#101722}.tier-silver2{background:#e7edf8;color:#101722}.tier-gold{background:#ffcf4a;color:#241700}
+.badge-empty{font-size:9px;color:var(--dim2)}
+.hot-layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:12px;align-items:start}
+.mini-court{width:100%;border-radius:10px;overflow:hidden;background:#070d19;border:1px solid rgba(120,160,230,.1)}
+.hot-list{display:flex;flex-wrap:wrap;gap:4px;align-content:flex-start}
+.hot-list span{font-size:8px;color:#ffe2a0;border:1px solid rgba(255,207,74,.22);background:rgba(255,207,74,.06);border-radius:4px;padding:4px 5px}
+.hot-empty{font-size:9px;color:var(--dim2)}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,18px);z-index:200;border:1px solid rgba(177,132,255,.5);background:rgba(12,22,40,.94);color:#fff;border-radius:10px;padding:10px 16px;font-size:11px;opacity:0;transition:.22s;pointer-events:none;box-shadow:0 16px 40px rgba(0,0,0,.5);max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.foot{margin-top:40px;border-top:1px solid var(--line);padding-top:16px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:9px;color:var(--dim2)}
+.foot a{color:var(--dim);border-bottom:1px dashed rgba(120,160,230,.3)}
+.reveal{animation:reveal .55s cubic-bezier(.2,.7,.3,1) both}
+@keyframes reveal{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media(max-width:1100px){
+ .hero{grid-template-columns:1fr;gap:26px;padding-top:30px}
+ .featured{min-height:360px}
+ .featured-card{width:min(330px,80%)}
+ .detail-shell{grid-template-columns:300px minmax(0,1fr)}
+}
+@media(max-width:860px){
+ .wrap{padding:14px 15px 56px}
+ .hero h1{font-size:clamp(48px,12vw,74px)}
+ .hero-stats div{padding:0 14px;min-width:72px}
+ .detail-shell{grid-template-columns:1fr;gap:14px}
+ .detail-card{position:static;max-width:340px;margin:0 auto}
+ .detail-shell>.nav{top:auto;bottom:16px;transform:none}
+ .detail-shell>.nav.prev{left:16px}.detail-shell>.nav.next{right:16px}
+ .detail-shell>.close{right:14px;top:12px}
+ .detail-top{grid-template-columns:1fr}
+ .radar-wrap{justify-content:flex-start}
+ .hot-layout{grid-template-columns:1fr}
+ .mini-court{max-width:320px}
+ .attr-groups{grid-template-columns:1fr}
+}
+@media(max-width:520px){
+ .top{gap:8px}.brand{font-size:12px}.brand em{display:none}
+ .link{padding:7px 8px;font-size:9px}.sync{font-size:8.5px;padding:6px 8px}
+ .hero{padding:22px 0 24px;min-height:0}
+ .hero p{font-size:11px}
+ .featured{min-height:320px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .card-inner{padding:6px;gap:5px}
+ .card-ovr{font-size:15px}.card-name{font-size:11px}.card-mini{gap:3px}
+ .mini-stat b{font-size:11px}.card-foot{font-size:6.5px}
+ .filter-panel{padding:9px}
+ .chip-label{width:34px}
+ .detail-body{padding:12px}
+ .overlay{padding:18px 9px 80px}
+}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.001s!important;transition-duration:.001s!important}}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<span class="aurora a"></span><span class="aurora b"></span>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="card-album.html">F GRADE <em>CARD VAULT</em></a>
+    <div class="top-right">
+      <div class="sync" id="sync"><span class="dot"></span><span id="syncText">正在连接…</span></div>
+      <button class="icon" id="refreshBtn" title="刷新">↻</button>
+      <a class="link" href="player-editor.html">编辑器</a>
+      <a class="link" href="v6.html">比赛</a>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-copy">
+      <div class="kicker">SEASON 01 · PLAYER COLLECTION</div>
+      <h1>球员<span>卡册</span></h1>
+      <p>收录数据库中的每一张球员卡。品质、位置、特殊身份、徽章与热区，全部按卡面归档。编辑器每次保存后，卡册会自动同步新球员。</p>
+      <div class="hero-stats">
+        <div><b id="statTotal">—</b><span>收录</span></div>
+        <div><b id="statPurple">—</b><span>紫卡</span></div>
+        <div><b id="statGold">—</b><span>金卡</span></div>
+        <div><b id="statSilver">—</b><span>银卡</span></div>
+        <div><b id="statSpecial">—</b><span>回忆 / 时刻</span></div>
+      </div>
+      <div class="hero-actions">
+        <button class="btn primary" id="randomBtn">随机抽一张</button>
+        <a class="btn" href="player-editor.html">进入编辑器</a>
+      </div>
+    </div>
+    <div class="featured" id="featured"></div>
+  </section>
+
+  <section class="collection">
+    <div class="collection-head">
+      <div><div class="eyebrow">COLLECTION</div><h2>全部卡池</h2><div class="legend"><span><i class="l1"></i>&lt;80 灰</span><span><i class="l2"></i>80–109 绿</span><span><i class="l3"></i>≥110 紫</span></div></div>
+      <div class="result" id="resultCount">加载中…</div>
+    </div>
+    <div class="filter-panel">
+      <div class="filter-row">
+        <div class="search"><input id="search" placeholder="搜索姓名 / 位置 / 徽章 / 热区"></div>
+        <select id="sort">
+          <option value="ovr-desc">总评从高到低</option>
+          <option value="ovr-asc">总评从低到高</option>
+          <option value="name">姓名 A-Z</option>
+          <option value="newest">最新收录</option>
+          <option value="quality">品质优先</option>
+        </select>
+        <button class="btn ghost" id="resetFilter">重置筛选</button>
+      </div>
+      <div class="chip-groups" id="filterGroups"></div>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty" hidden><b>没有匹配的卡</b>换一个筛选条件，或去编辑器添加新球员。</div>
+  </section>
+
+  <div class="foot">
+    <span>F GRADE · CARD VAULT · 数据来自球员数据库</span>
+    <span><a href="player-editor.html">编辑器</a> · <a href="v6.html">比赛页</a></span>
+  </div>
+</div>
+
+<div class="overlay" id="detail">
+  <div class="detail-shell">
+    <button class="close" id="closeDetail" title="关闭">×</button>
+    <button class="nav prev" id="prevCard" title="上一张">‹</button>
+    <button class="nav next" id="nextCard" title="下一张">›</button>
+    <div class="detail-card" id="detailCard"></div>
+    <div class="detail-body" id="detailBody"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="players-data.js"></script>
+<script src="album-snapshot.js"></script>
+<script>window.FGRADE_INLINE_SNAPSHOT = {"version":3,"updatedAt":1796525404903,"builtAt":1796525404903,"players":[{"id":"lvh","name":"吕亦寒","pos":"PG|SG","h":170,"weight":56,"hand":"右手","team":"","img":null,"ovr":125,"rarity":"purple","special":"none","price":139,"ticket":null,"r":{"shoot":114,"mid":109,"three":113,"floater":106,"ft":100,"finish":115,"inside":110,"layup":126,"standDunk":0,"driveDunk":0,"drawFoul":102,"org":105,"handle":114,"catch":114,"pass":104,"perimeterDef":96,"intercept":89,"steal":74,"wingDef":91,"hustle":91,"lateral":100,"interiorDef":95,"block":94,"postDef":96,"post":96,"postFade":99,"postControl":102,"postHook":90,"strength":97,"ath":108,"offBallSpeed":106,"speed":113,"vertical":106,"rebound":99,"offReb":100,"defReb":97,"def":91},"badges":[{"name":"篮下霸主","tier":"silver2","type":"终结"},{"name":"斗牛犬","tier":"bronze","type":"防守"},{"name":"定点三分","tier":"silver2","type":"投射"},{"name":"底角三分手","tier":"silver2","type":"投射"},{"name":"定点射程无限","tier":"silver1","type":"投射"},{"name":"四倍镜/八倍镜","tier":"silver1","type":"投射"},{"name":"手感火热","tier":"silver1","type":"投射"},{"name":"冲框高手","tier":"gold","type":"终结"},{"name":"抗干扰三分","tier":"silver1","type":"投射"},{"name":"漂移中投","tier":"bronze","type":"投射"},{"name":"定海神针","tier":"silver1","type":"投射"},{"name":"反抢高手","tier":"bronze","type":"防守"},{"name":"子弹传球","tier":"bronze","type":"组织"},{"name":"妙传高手","tier":"bronze","type":"组织"},{"name":"竞争之星","tier":"bronze","type":"防守"},{"name":"闪电第一步","tier":"silver1","type":"组织"},{"name":"转换高手","tier":"silver1","type":"终结"},{"name":"关键先生","tier":"silver1","type":"投射"}],"hotzones":["two-c3-far","two-c2-far","two-c3-near","two-c2-near","two-c1-near","two-c4-near","two-c5-near","two-c4-far","three-left-corner","three-top","three-right-corner","three-right-wing","three-left-wing"],"builtin":true},{"id":"yzc","name":"杨宗澈","pos":"PG|SG","h":171,"weight":51,"hand":"右手","team":"","img":null,"ovr":124,"rarity":"purple","special":"none","price":84.02,"ticket":null,"r":{"shoot":112,"mid":125,"three":100,"floater":113,"ft":95,"finish":99,"inside":109,"layup":105,"standDunk":0,"driveDunk":0,"drawFoul":93,"org":111,"handle":118,"catch":105,"pass":105,"perimeterDef":90,"intercept":93,"steal":93,"wingDef":80,"hustle":82,"lateral":96,"interiorDef":79,"block":72,"postDef":87,"post":79,"postFade":91,"postControl":80,"postHook":70,"strength":70,"ath":108,"offBallSpeed":105,"speed":116,"vertical":101,"rebound":83,"offReb":86,"defReb":80,"def":80},"badges":[{"name":"手感火热","tier":"silver2","type":"投射"},{"name":"漂移中投","tier":"silver1","type":"投射"},{"name":"专注射手","tier":"silver1","type":"投射"},{"name":"关键先生","tier":"silver1","type":"投射"},{"name":"良好手感","tier":"bronze","type":"投射"},{"name":"妙传高手","tier":"bronze","type":"组织"},{"name":"脚踝终结者","tier":"bronze","type":"终结"},{"name":"动态射程","tier":"silver1","type":"投射"},{"name":"无限开火","tier":"silver2","type":"投射"},{"name":"电量充满","tier":"silver1","type":"投射"},{"name":"闪电第一步","tier":"bronze","type":"组织"},{"name":"热区王者","tier":"gold","type":"投射"},{"name":"定点三分","tier":"bronze","type":"投射"},{"name":"无限运球","tier":"silver2","type":"组织"},{"name":"抗干扰三分","tier":"bronze","type":"投射"},{"name":"四倍镜/八倍镜","tier":"silver2","type":"投射"},{"name":"定海神针","tier":"silver2","type":"投射"}],"hotzones":["two-c0-near","two-c1-near","two-c5-near","two-c6-near","two-c2-near","two-c4-near","two-c6-far","two-c5-far","two-c4-far","two-c3-far","two-c2-far","two-c1-far","two-c0-far","two-c3-near"],"builtin":true},{"id":"xqz","name":"许宇哲","pos":"C","h":182,"weight":60,"hand":"右手","team":"","img":null,"ovr":123,"rarity":"purple","special":"none","price":43.32,"ticket":null,"r":{"shoot":94,"mid":104,"three":89,"floater":90,"ft":92,"finish":105,"inside":116,"layup":95,"standDunk":0,"driveDunk":0,"drawFoul":84,"org":93,"handle":87,"catch":100,"pass":98,"perimeterDef":105,"intercept":108,"steal":84,"wingDef":115,"hustle":110,"lateral":77,"interiorDef":107,"block":115,"postDef":100,"post":100,"postFade":88,"postControl":97,"postHook":70,"strength":114,"ath":79,"offBallSpeed":80,"speed":72,"vertical":90,"rebound":118,"offReb":122,"defReb":115,"def":115},"badges":[{"name":"接球射手","tier":"bronze","type":"投射"},{"name":"漂移中投","tier":"bronze","type":"投射"},{"name":"良好手感","tier":"bronze","type":"投射"},{"name":"快速起跳","tier":"bronze","type":"终结"},{"name":"二次进攻大师","tier":"silver1","type":"终结"},{"name":"吃饼大师","tier":"silver2","type":"终结"},{"name":"子弹传球","tier":"bronze","type":"组织"},{"name":"直升机","tier":"silver1","type":"防守"},{"name":"追帽大师","tier":"silver2","type":"防守"},{"name":"封锁篮筐","tier":"silver2","type":"防守"},{"name":"外线铁闸","tier":"silver2","type":"防守"},{"name":"不动如山","tier":"silver2","type":"防守"},{"name":"篮下霸主","tier":"silver1","type":"终结"},{"name":"定点三分","tier":"bronze","type":"投射"},{"name":"见缝插针","tier":"silver1","type":"组织"}],"hotzones":["two-c2-near","two-c3-near","two-c4-near","two-c5-far","two-c1-far","two-c2-far","two-c4-far","two-c6-far","two-c0-far"],"builtin":true},{"id":"yzk","name":"杨喆凯","pos":"SF|PF","h":162,"weight":70,"hand":"右手","team":"","img":null,"ovr":120,"rarity":"purple","special":"none","price":25.77,"ticket":null,"r":{"shoot":85,"mid":98,"three":75,"floater":80,"ft":80,"finish":104,"inside":117,"layup":97,"standDunk":0,"driveDunk":0,"drawFoul":90,"org":102,"handle":102,"catch":110,"pass":95,"perimeterDef":96,"intercept":99,"steal":96,"wingDef":95,"hustle":100,"lateral":90,"interiorDef":73,"block":63,"postDef":82,"post":90,"postFade":89,"postControl":85,"postHook":85,"strength":103,"ath":85,"offBallSpeed":82,"speed":94,"vertical":80,"rebound":82,"offReb":82,"defReb":82,"def":95},"badges":[{"name":"接球射手","tier":"bronze","type":"投射"},{"name":"篮下霸主","tier":"silver1","type":"终结"},{"name":"拦截大师","tier":"silver1","type":"防守"},{"name":"热区王者","tier":"bronze","type":"投射"},{"name":"专注射手","tier":"bronze","type":"投射"},{"name":"动态射程","tier":"bronze","type":"投射"},{"name":"良好手感","tier":"bronze","type":"投射"},{"name":"不动如山","tier":"bronze","type":"防守"},{"name":"二次进攻大师","tier":"bronze","type":"终结"},{"name":"吃饼大师","tier":"silver2","type":"终结"},{"name":"见缝插针","tier":"bronze","type":"组织"},{"name":"子弹传球","tier":"bronze","type":"组织"},{"name":"电量充满","tier":"silver1","type":"投射"},{"name":"丝滑转身","tier":"silver2","type":"组织"}],"hotzones":["two-c1-near","two-c1-far","two-c3-near","two-c4-near","two-c2-near","two-c5-far","two-c5-near","two-c4-far","two-c2-far","two-c3-far"],"builtin":true},{"id":"yjl","name":"姚嘉霖","pos":"SG|SF","h":177,"weight":59,"hand":"右手","team":"","img":null,"ovr":123,"rarity":"purple","special":"none","price":36,"ticket":null,"r":{"shoot":105,"mid":111,"three":107,"floater":96,"ft":91,"finish":111,"inside":114,"layup":118,"standDunk":0,"driveDunk":0,"drawFoul":100,"org":98,"handle":106,"catch":90,"pass":98,"perimeterDef":102,"intercept":105,"steal":97,"wingDef":99,"hustle":103,"lateral":107,"interiorDef":86,"block":80,"postDef":90,"post":91,"postFade":97,"postControl":96,"postHook":80,"strength":88,"ath":108,"offBallSpeed":96,"speed":117,"vertical":107,"rebound":103,"offReb":109,"defReb":99,"def":99},"badges":[{"name":"抗干扰三分","tier":"silver1","type":"投射"},{"name":"定点三分","tier":"silver1","type":"投射"},{"name":"四倍镜/八倍镜","tier":"bronze","type":"投射"},{"name":"接球射手","tier":"bronze","type":"投射"},{"name":"无限开火","tier":"silver1","type":"投射"},{"name":"冲框高手","tier":"silver1","type":"终结"},{"name":"妙传高手","tier":"bronze","type":"组织"},{"name":"外线铁闸","tier":"bronze","type":"防守"},{"name":"热区王者","tier":"bronze","type":"投射"},{"name":"手感火热","tier":"silver1","type":"投射"},{"name":"转换高手","tier":"bronze","type":"终结"},{"name":"花式上篮","tier":"bronze","type":"终结"},{"name":"闪电第一步","tier":"bronze","type":"组织"},{"name":"错位专家","tier":"bronze","type":"终结"},{"name":"定点射程无限","tier":"bronze","type":"投射"}],"hotzones":["three-left-wing","three-top","three-right-wing","two-c4-near","two-c3-near","two-c2-near","two-c1-far","two-c5-far","two-c2-far","two-c4-far"],"builtin":true},{"id":"wzh","name":"王梓豪","pos":"SF|SG","h":173,"weight":58,"hand":"右手","team":"","img":null,"ovr":120,"rarity":"purple","special":"none","price":25.6,"ticket":null,"r":{"shoot":104,"mid":112,"three":106,"floater":100,"ft":97,"finish":96,"inside":105,"layup":87,"standDunk":0,"driveDunk":0,"drawFoul":100,"org":98,"handle":100,"catch":103,"pass":92,"perimeterDef":82,"intercept":84,"steal":83,"wingDef":85,"hustle":81,"lateral":79,"interiorDef":77,"block":70,"postDef":84,"post":89,"postFade":95,"postControl":95,"postHook":79,"strength":86,"ath":90,"offBallSpeed":83,"speed":93,"vertical":93,"rebound":95,"offReb":90,"defReb":100,"def":85},"badges":[{"name":"接球射手","tier":"silver2","type":"投射"},{"name":"专注射手","tier":"bronze","type":"投射"},{"name":"四倍镜/八倍镜","tier":"silver1","type":"投射"},{"name":"良好手感","tier":"bronze","type":"投射"},{"name":"子弹传球","tier":"bronze","type":"组织"},{"name":"吃饼大师","tier":"bronze","type":"终结"},{"name":"灵蛇出洞","tier":"bronze","type":"防守"},{"name":"定点三分","tier":"bronze","type":"投射"},{"name":"手感火热","tier":"silver1","type":"投射"},{"name":"篮下霸主","tier":"bronze","type":"终结"},{"name":"快速起跳","tier":"bronze","type":"终结"},{"name":"二次进攻大师","tier":"bronze","type":"终结"},{"name":"漂移中投","tier":"silver1","type":"投射"},{"name":"定点射程无限","tier":"silver2","type":"投射"},{"name":"抗干扰三分","tier":"silver1","type":"投射"}],"hotzones":["two-c2-far","two-c3-far","two-c4-far","two-c5-far","two-c1-far","three-left-wing","three-right-wing","two-c2-near","two-c4-near","two-c3-near"],"builtin":true},{"id":"wdq","name":"吴大庆","pos":"C","h":180,"weight":96,"hand":"右手","team":"","img":null,"ovr":125,"rarity":"purple","special":"none","price":253,"ticket":null,"r":{"shoot":113,"mid":112,"three":117,"floater":109,"ft":110,"finish":107,"inside":112,"layup":106,"standDunk":0,"driveDunk":0,"drawFoul":102,"org":110,"handle":111,"catch":113,"pass":104,"perimeterDef":101,"intercept":118,"steal":100,"wingDef":108,"hustle":98,"lateral":75,"interiorDef":110,"block":113,"postDef":106,"post":108,"postFade":115,"postControl":105,"postHook":100,"strength":114,"ath":56,"offBallSpeed":55,"speed":58,"vertical":50,"rebound":116,"offReb":120,"defReb":113,"def":108},"badges":[{"name":"二次进攻大师","tier":"silver2","type":"终结"},{"name":"冲框高手","tier":"silver1","type":"终结"},{"name":"接球射手","tier":"silver1","type":"投射"},{"name":"定点三分","tier":"silver1","type":"投射"},{"name":"良好手感","tier":"bronze","type":"投射"},{"name":"关键先生","tier":"bronze","type":"投射"},{"name":"抗干扰三分","tier":"silver1","type":"投射"},{"name":"无限开火","tier":"silver1","type":"投射"},{"name":"篮下霸主","tier":"gold","type":"终结"},{"name":"转换高手","tier":"silver1","type":"终结"},{"name":"子弹传球","tier":"silver1","type":"组织"},{"name":"妙传高手","tier":"bronze","type":"组织"},{"name":"吃饼大师","tier":"silver1","type":"终结"},{"name":"外线铁闸","tier":"silver2","type":"防守"},{"name":"无限运球","tier":"silver2","type":"组织"},{"name":"不动如山","tier":"silver2","type":"防守"},{"name":"追帽大师","tier":"silver1","type":"防守"}],"hotzones":["three-left-corner","three-right-corner","three-left-wing","three-top","three-right-wing","two-c3-near","two-c4-near","two-c2-near","two-c2-far","two-c5-near","two-c1-near","two-c1-far","two-c5-far","two-c4-far"],"builtin":true},{"id":"zyf","name":"张翊锋","pos":"SG|SF","h":175,"weight":66,"hand":"右手","team":"","img":null,"ovr":123,"rarity":"purple","special":"none","price":117,"ticket":null,"r":{"shoot":102,"mid":98,"three":102,"floater":107,"ft":99,"finish":115,"inside":111,"layup":120,"standDunk":0,"driveDunk":0,"drawFoul":100,"org":98,"handle":103,"catch":93,"pass":100,"perimeterDef":107,"intercept":110,"steal":109,"wingDef":109,"hustle":107,"lateral":99,"interiorDef":89,"block":88,"postDef":90,"post":96,"postFade":100,"postControl":91,"postHook":85,"strength":99,"ath":106,"offBallSpeed":102,"speed":110,"vertical":105,"rebound":100,"offReb":105,"defReb":95,"def":109},"badges":[{"name":"冲框高手","tier":"silver2","type":"终结"},{"name":"电量充满","tier":"silver2","type":"投射"},{"name":"抗干扰三分","tier":"bronze","type":"投射"},{"name":"定点三分","tier":"silver1","type":"投射"},{"name":"四倍镜/八倍镜","tier":"bronze","type":"投射"},{"name":"定海神针","tier":"bronze","type":"投射"},{"name":"篮下霸主","tier":"silver2","type":"终结"},{"name":"二次进攻大师","tier":"bronze","type":"终结"},{"name":"错位专家","tier":"bronze","type":"终结"},{"name":"斗牛犬","tier":"bronze","type":"防守"},{"name":"外线铁闸","tier":"silver1","type":"防守"},{"name":"精准速递","tier":"silver1","type":"组织"},{"name":"一夫当关","tier":"bronze","type":"防守"},{"name":"拦截大师","tier":"bronze","type":"防守"},{"name":"见缝插针","tier":"silver1","type":"组织"},{"name":"动态射程","tier":"silver1","type":"投射"}],"hotzones":["three-left-wing","three-right-wing","two-c1-near","two-c2-near","two-c4-far","two-c3-far","two-c4-near","two-c5-near","two-c5-far","two-c2-far","two-c1-far"],"builtin":true},{"id":"custom-1793501328909","name":"刘锦熙","pos":"SF","h":172,"weight":67,"hand":"右手","team":"","img":null,"ovr":106,"rarity":"gold","special":"none","price":3.2,"ticket":null,"r":{"shoot":88,"mid":102,"three":82,"floater":82,"ft":90,"finish":92,"inside":99,"layup":75,"standDunk":0,"driveDunk":0,"drawFoul":105,"org":92,"handle":83,"catch":93,"pass":96,"perimeterDef":80,"intercept":85,"steal":77,"wingDef":79,"hustle":81,"lateral":78,"interiorDef":73,"block":70,"postDef":76,"post":82,"postFade":87,"postControl":81,"postHook":76,"strength":82,"ath":75,"offBallSpeed":74,"speed":75,"vertical":75,"rebound":87,"offReb":82,"defReb":92,"def":79},"badges":[{"name":"接球射手","tier":"silver1","type":"投射"},{"name":"热区王者","tier":"bronze","type":"投射"},{"name":"篮下霸主","tier":"bronze","type":"终结"},{"name":"动态射程","tier":"bronze","type":"投射"},{"name":"专注射手","tier":"bronze","type":"投射"},{"name":"良好手感","tier":"bronze","type":"投射"},{"name":"二次进攻大师","tier":"bronze","type":"终结"},{"name":"战术大师","tier":"bronze","type":"组织"},{"name":"反抢高手","tier":"bronze","type":"防守"},{"name":"无限开火","tier":"silver1","type":"投射"}],"hotzones":["two-c5-near","two-c1-near","two-c2-near","two-c4-near","two-c2-far","two-c4-far","two-c5-far","two-c1-far"],"builtin":false},{"id":"custom-1793502054602","name":"刘锦熙·回忆","pos":"PF|SF","h":172,"weight":67,"hand":"右手","team":"","img":null,"ovr":111,"rarity":"gold","special":"memory","price":38,"ticket":null,"r":{"shoot":95,"mid":105,"three":89,"floater":82,"ft":93,"finish":95,"inside":105,"layup":75,"standDunk":0,"driveDunk":0,"drawFoul":111,"org":96,"handle":85,"catch":100,"pass":100,"perimeterDef":85,"intercept":90,"steal":80,"wingDef":79,"hustle":81,"lateral":80,"interiorDef":75,"block":70,"postDef":80,"post":86,"postFade":89,"postControl":89,"postHook":80,"strength":90,"ath":77,"offBallSpeed":78,"speed":80,"vertical":75,"rebound":97,"offReb":94,"defReb":100,"def":79},"badges":[{"name":"热区王者","tier":"bronze","type":"投射"},{"name":"篮下霸主","tier":"bronze","type":"终结"},{"name":"动态射程","tier":"bronze","type":"投射"},{"name":"良好手感","tier":"bronze","type":"投射"},{"name":"二次进攻大师","tier":"bronze","type":"终结"},{"name":"战术大师","tier":"bronze","type":"组织"},{"name":"反抢高手","tier":"bronze","type":"防守"},{"name":"无限开火","tier":"silver1","type":"投射"},{"name":"定海神针","tier":"silver1","type":"投射"},{"name":"接球射手","tier":"silver2","type":"投射"},{"name":"专注射手","tier":"silver2","type":"投射"},{"name":"四倍镜/八倍镜","tier":"bronze","type":"投射"},{"name":"脚踝终结者","tier":"bronze","type":"组织"}],"hotzones":["two-c5-near","two-c1-near","two-c2-near","two-c4-near","two-c2-far","two-c4-far","two-c5-far","two-c1-far","two-c0-far","two-c6-far"],"builtin":false},{"id":"custom-1793503901562","name":"吕亦寒·时刻","pos":"PG|SG","h":170,"weight":56,"hand":"右手","team":"","img":null,"ovr":126,"rarity":"purple","special":"moment","price":null,"ticket":1000,"r":{"shoot":115,"mid":112,"three":119,"floater":95,"ft":105,"finish":120,"inside":120,"layup":130,"standDunk":0,"driveDunk":0,"drawFoul":110,"org":110,"handle":118,"catch":114,"pass":105,"perimeterDef":105,"intercept":106,"steal":103,"wingDef":102,"hustle":106,"lateral":100,"interiorDef":97,"block":90,"postDef":97,"post":94,"postFade":100,"postControl":94,"postHook":90,"strength":93,"ath":113,"offBallSpeed":110,"speed":115,"vertical":115,"rebound":104,"offReb":105,"defReb":103,"def":102},"badges":[{"name":"篮下霸主","tier":"silver2","type":"终结"},{"name":"斗牛犬","tier":"bronze","type":"防守"},{"name":"底角三分手","tier":"silver2","type":"投射"},{"name":"冲框高手","tier":"gold","type":"终结"},{"name":"抗干扰三分","tier":"silver1","type":"投射"},{"name":"定海神针","tier":"silver1","type":"投射"},{"name":"反抢高手","tier":"bronze","type":"防守"},{"name":"子弹传球","tier":"bronze","type":"组织"},{"name":"妙传高手","tier":"bronze","type":"组织"},{"name":"竞争之星","tier":"bronze","type":"防守"},{"name":"闪电第一步","tier":"silver1","type":"组织"},{"name":"转换高手","tier":"silver1","type":"终结"},{"name":"关键先生","tier":"silver1","type":"投射"},{"name":"定点三分","tier":"gold","type":"投射"},{"name":"动态射程","tier":"silver2","type":"投射"},{"name":"手感火热","tier":"silver2","type":"投射"},{"name":"漂移中投","tier":"silver2","type":"投射"},{"name":"无限开火","tier":"silver2","type":"投射"},{"name":"花式上篮","tier":"silver2","type":"终结"},{"name":"四倍镜/八倍镜","tier":"silver2","type":"投射"},{"name":"定点射程无限","tier":"silver1","type":"投射"},{"name":"良好手感","tier":"silver1","type":"投射"}],"hotzones":["two-c3-far","two-c2-far","two-c3-near","two-c2-near","two-c1-near","two-c4-near","two-c5-near","two-c4-far","three-left-corner","three-top","three-right-corner","three-right-wing","three-left-wing","two-c0-near","two-c6-near","two-c1-far","two-c5-far"],"builtin":false},{"id":"custom-1793504315925","name":"杨宗澈·时刻","pos":"PG|SG","h":171,"weight":51,"hand":"右手","team":"","img":null,"ovr":126,"rarity":"purple","special":"moment","price":null,"ticket":1000,"r":{"shoot":120,"mid":130,"three":108,"floater":118,"ft":109,"finish":114,"inside":125,"layup":118,"standDunk":0,"driveDunk":0,"drawFoul":100,"org":119,"handle":124,"catch":115,"pass":118,"perimeterDef":101,"intercept":100,"steal":105,"wingDef":98,"hustle":101,"lateral":100,"interiorDef":80,"block":76,"postDef":85,"post":94,"postFade":99,"postControl":96,"postHook":92,"strength":90,"ath":114,"offBallSpeed":112,"speed":120,"vertical":110,"rebound":95,"offReb":93,"defReb":97,"def":98},"badges":[{"name":"手感火热","tier":"silver2","type":"投射"},{"name":"专注射手","tier":"silver1","type":"投射"},{"name":"电量充满","tier":"silver2","type":"投射"},{"name":"热区王者","tier":"gold","type":"投射"},{"name":"漂移中投","tier":"silver1","type":"投射"},{"name":"良好手感","tier":"silver2","type":"投射"},{"name":"无限开火","tier":"gold","type":"投射"},{"name":"四倍镜/八倍镜","tier":"silver1","type":"投射"},{"name":"定海神针","tier":"silver1","type":"投射"},{"name":"关键先生","tier":"silver2","type":"投射"},{"name":"篮下霸主","tier":"bronze","type":"终结"},{"name":"妙传高手","tier":"silver2","type":"组织"},{"name":"闪电第一步","tier":"silver2","type":"组织"},{"name":"无限运球","tier":"silver2","type":"组织"},{"name":"灵蛇出洞","tier":"bronze","type":"防守"},{"name":"定点三分","tier":"silver1","type":"投射"},{"name":"动态射程","tier":"silver2","type":"投射"},{"name":"抗干扰三分","tier":"bronze","type":"投射"},{"name":"脚踝终结者","tier":"silver2","type":"组织"},{"name":"子弹传球","tier":"silver1","type":"组织"},{"name":"见缝插针","tier":"silver1","type":"组织"}],"hotzones":["two-c0-near","two-c1-near","two-c5-near","two-c6-near","two-c2-near","two-c4-near","two-c6-far","two-c5-far","two-c4-far","two-c3-far","two-c2-far","two-c1-far","two-c0-far","three-left-wing","three-right-wing"],"builtin":false},{"id":"custom-1793504749771","name":"吴大庆·时刻","pos":"C","h":180,"weight":96,"hand":"右手","team":"","img":null,"ovr":127,"rarity":"purple","special":"moment","price":null,"ticket":2000,"r":{"shoot":119,"mid":116,"three":120,"floater":120,"ft":120,"finish":121,"inside":123,"layup":117,"standDunk":0,"driveDunk":0,"drawFoul":123,"org":115,"handle":120,"catch":114,"pass":110,"perimeterDef":113,"intercept":118,"steal":113,"wingDef":112,"hustle":110,"lateral":85,"interiorDef":116,"block":120,"postDef":113,"post":116,"postFade":115,"postControl":115,"postHook":109,"strength":127,"ath":70,"offBallSpeed":70,"speed":70,"vertical":70,"rebound":126,"offReb":126,"defReb":125,"def":112},"badges":[{"name":"二次进攻大师","tier":"silver2","type":"终结"},{"name":"冲框高手","tier":"silver1","type":"终结"},{"name":"良好手感","tier":"bronze","type":"投射"},{"name":"关键先生","tier":"bronze","type":"投射"},{"name":"抗干扰三分","tier":"silver1","type":"投射"},{"name":"无限开火","tier":"silver1","type":"投射"},{"name":"篮下霸主","tier":"gold","type":"终结"},{"name":"转换高手","tier":"silver1","type":"终结"},{"name":"妙传高手","tier":"bronze","type":"组织"},{"name":"吃饼大师","tier":"silver1","type":"终结"},{"name":"外线铁闸","tier":"silver2","type":"防守"},{"name":"无限运球","tier":"silver2","type":"组织"},{"name":"不动如山","tier":"silver2","type":"防守"},{"name":"追帽大师","tier":"silver1","type":"防守"},{"name":"花式上篮","tier":"gold","type":"终结"},{"name":"接球射手","tier":"silver2","type":"投射"},{"name":"定点三分","tier":"silver2","type":"投射"},{"name":"四倍镜/八倍镜","tier":"silver1","type":"投射"},{"name":"定点射程无限","tier":"silver2","type":"投射"},{"name":"背身克星","tier":"silver2","type":"防守"},{"name":"拦截大师","tier":"silver2","type":"防守"},{"name":"脚踝终结者","tier":"silver1","type":"组织"},{"name":"一夫当关","tier":"silver2","type":"防守"},{"name":"三威胁大师","tier":"silver1","type":"组织"},{"name":"子弹传球","tier":"silver2","type":"组织"},{"name":"电量充满","tier":"silver2","type":"投射"},{"name":"定海神针","tier":"silver2","type":"投射"}],"hotzones":["three-left-corner","three-right-corner","three-left-wing","three-top","three-right-wing","two-c3-near","two-c4-near","two-c2-near","two-c2-far","two-c5-near","two-c1-near","two-c1-far","two-c5-far","two-c4-far","two-c0-far","two-c6-far"],"builtin":false},{"id":"custom-1793505112572","name":"何硕","pos":"SF","h":173,"weight":64,"hand":"右手","team":"","img":null,"ovr":99,"rarity":"silver","special":"none","price":1.5,"ticket":null,"r":{"shoot":96,"mid":102,"three":106,"floater":80,"ft":97,"finish":72,"inside":70,"layup":50,"standDunk":0,"driveDunk":0,"drawFoul":94,"org":80,"handle":62,"catch":86,"pass":77,"perimeterDef":80,"intercept":80,"steal":84,"wingDef":75,"hustle":84,"lateral":76,"interiorDef":73,"block":67,"postDef":80,"post":79,"postFade":82,"postControl":79,"postHook":71,"strength":85,"ath":72,"offBallSpeed":78,"speed":69,"vertical":70,"rebound":78,"offReb":76,"defReb":80,"def":75},"badges":[{"name":"接球射手","tier":"silver1","type":"投射"},{"name":"定点三分","tier":"silver1","type":"投射"},{"name":"底角三分手","tier":"silver1","type":"投射"},{"name":"热区王者","tier":"bronze","type":"投射"},{"name":"定点射程无限","tier":"bronze","type":"投射"},{"name":"专注射手","tier":"bronze","type":"投射"},{"name":"四倍镜/八倍镜","tier":"bronze","type":"投射"},{"name":"手感火热","tier":"bronze","type":"投射"},{"name":"良好手感","tier":"silver1","type":"投射"},{"name":"抗干扰三分","tier":"bronze","type":"投射"},{"name":"定海神针","tier":"bronze","type":"投射"}],"hotzones":["three-top","three-left-wing","three-right-wing","two-c4-far","two-c2-far","two-c1-near","two-c5-near"],"builtin":false},{"id":"custom-1793505525637","name":"何硕·回忆","pos":"SF","h":173,"weight":64,"hand":"右手","team":"","img":null,"ovr":111,"rarity":"silver","special":"memory","price":36.3,"ticket":null,"r":{"shoot":110,"mid":110,"three":112,"floater":83,"ft":108,"finish":72,"inside":78,"layup":55,"standDunk":0,"driveDunk":0,"drawFoul":100,"org":82,"handle":65,"catch":94,"pass":85,"perimeterDef":83,"intercept":87,"steal":88,"wingDef":78,"hustle":85,"lateral":80,"interiorDef":74,"block":67,"postDef":82,"post":85,"postFade":85,"postControl":81,"postHook":80,"strength":90,"ath":76,"offBallSpeed":80,"speed":75,"vertical":74,"rebound":82,"offReb":78,"defReb":85,"def":78},"badges":[{"name":"定点射程无限","tier":"silver1","type":"投射"},{"name":"专注射手","tier":"bronze","type":"投射"},{"name":"良好手感","tier":"silver1","type":"投射"},{"name":"抗干扰三分","tier":"silver1","type":"投射"},{"name":"定海神针","tier":"silver1","type":"投射"},{"name":"接球射手","tier":"silver2","type":"投射"},{"name":"定点三分","tier":"silver2","type":"投射"},{"name":"底角三分手","tier":"silver2","type":"投射"},{"name":"热区王者","tier":"silver1","type":"投射"},{"name":"手感火热","tier":"silver1","type":"投射"},{"name":"无限开火","tier":"silver1","type":"投射"},{"name":"四倍镜/八倍镜","tier":"silver1","type":"投射"},{"name":"反抢高手","tier":"bronze","type":"防守"},{"name":"精准速递","tier":"bronze","type":"组织"}],"hotzones":["three-top","three-left-wing","three-right-wing","two-c4-far","two-c2-far","two-c1-near","two-c5-near","two-c1-far","two-c5-far","three-left-corner","three-right-corner"],"builtin":false},{"id":"custom-1795181456031","name":"袁木聪","pos":"SF|PF","h":174,"weight":64,"hand":"右手","team":"","img":null,"ovr":98,"rarity":"silver","special":"none","price":1,"ticket":null,"r":{"shoot":84,"mid":90,"three":75,"floater":92,"ft":77,"finish":80,"inside":104,"layup":76,"standDunk":0,"driveDunk":0,"drawFoul":82,"org":80,"handle":80,"catch":80,"pass":80,"perimeterDef":83,"intercept":80,"steal":80,"wingDef":84,"hustle":88,"lateral":80,"interiorDef":72,"block":74,"postDef":70,"post":74,"postFade":66,"postControl":82,"postHook":71,"strength":80,"ath":72,"offBallSpeed":70,"speed":70,"vertical":77,"rebound":82,"offReb":79,"defReb":85,"def":84},"badges":[{"name":"接球射手","tier":"bronze","type":"投射"},{"name":"定海神针","tier":"bronze","type":"投射"},{"name":"动态射程","tier":"bronze","type":"投射"}],"hotzones":["two-c2-far","two-c4-far","two-c2-near","two-c3-near","two-c4-near"],"builtin":false},{"id":"custom-1795182316827","name":"孙嘉楷","pos":"C|PF","h":171,"weight":80,"hand":"右手","team":"","img":null,"ovr":119,"rarity":"purple","special":"none","price":14.4,"ticket":null,"r":{"shoot":86,"mid":89,"three":80,"floater":82,"ft":94,"finish":93,"inside":100,"layup":90,"standDunk":0,"driveDunk":0,"drawFoul":88,"org":101,"handle":102,"catch":107,"pass":95,"perimeterDef":80,"intercept":90,"steal":92,"wingDef":97,"hustle":80,"lateral":80,"interiorDef":90,"block":88,"postDef":92,"post":110,"postFade":90,"postControl":116,"postHook":85,"strength":124,"ath":80,"offBallSpeed":78,"speed":91,"vertical":72,"rebound":86,"offReb":83,"defReb":89,"def":97},"badges":[{"name":"电量充满","tier":"bronze","type":"投射"},{"name":"动态射程","tier":"bronze","type":"投射"},{"name":"精准速递","tier":"silver1","type":"组织"},{"name":"错位专家","tier":"bronze","type":"终结"},{"name":"封锁篮筐","tier":"bronze","type":"防守"},{"name":"脚踝终结者","tier":"silver1","type":"组织"},{"name":"篮下霸主","tier":"silver2","type":"终结"},{"name":"反抢高手","tier":"bronze","type":"防守"},{"name":"不动如山","tier":"bronze","type":"防守"},{"name":"二次进攻大师","tier":"bronze","type":"终结"}],"hotzones":["two-c2-near","two-c4-near","two-c5-near","two-c1-near","two-c1-far","two-c5-far","two-c2-far","two-c4-far"],"builtin":false},{"id":"custom-1795184490393","name":"赵一初","pos":"C|PF","h":181,"weight":69,"hand":"右手","team":"","img":null,"ovr":120,"rarity":"purple","special":"none","price":20.3,"ticket":null,"r":{"shoot":94,"mid":102,"three":93,"floater":90,"ft":90,"finish":99,"inside":100,"layup":102,"standDunk":0,"driveDunk":0,"drawFoul":94,"org":92,"handle":87,"catch":100,"pass":89,"perimeterDef":90,"intercept":94,"steal":87,"wingDef":90,"hustle":94,"lateral":89,"interiorDef":104,"block":105,"postDef":103,"post":92,"postFade":90,"postControl":95,"postHook":85,"strength":99,"ath":96,"offBallSpeed":90,"speed":100,"vertical":98,"rebound":102,"offReb":100,"defReb":104,"def":90},"badges":[{"name":"二次进攻大师","tier":"silver1","type":"终结"},{"name":"抗干扰三分","tier":"bronze","type":"投射"},{"name":"定点三分","tier":"bronze","type":"投射"},{"name":"四倍镜/八倍镜","tier":"bronze","type":"投射"},{"name":"快速起跳","tier":"silver1","type":"终结"},{"name":"篮下霸主","tier":"silver1","type":"终结"},{"name":"吃饼大师","tier":"silver1","type":"终结"},{"name":"错位专家","tier":"bronze","type":"终结"},{"name":"拦截大师","tier":"bronze","type":"防守"},{"name":"背身克星","tier":"bronze","type":"防守"},{"name":"封锁篮筐","tier":"silver1","type":"防守"}],"hotzones":["three-top","two-c2-near","two-c3-near","two-c4-near","two-c2-far","two-c4-far","two-c1-far","two-c5-far"],"builtin":false},{"id":"custom-1795185052705","name":"白彦丞","pos":"PG|C","h":186,"weight":62,"hand":"右手","team":"","img":null,"ovr":125,"rarity":"purple","special":"none","price":270,"ticket":null,"r":{"shoot":113,"mid":114,"three":109,"floater":107,"ft":121,"finish":115,"inside":115,"layup":123,"standDunk":0,"driveDunk":0,"drawFoul":107,"org":107,"handle":110,"catch":108,"pass":103,"perimeterDef":105,"intercept":108,"steal":99,"wingDef":110,"hustle":104,"lateral":105,"interiorDef":116,"block":120,"postDef":112,"post":105,"postFade":110,"postControl":106,"postHook":110,"strength":95,"ath":111,"offBallSpeed":98,"speed":113,"vertical":120,"rebound":117,"offReb":118,"defReb":116,"def":110},"badges":[{"name":"追帽大师","tier":"silver2","type":"防守"},{"name":"直升机","tier":"silver2","type":"防守"},{"name":"封锁篮筐","tier":"silver2","type":"防守"},{"name":"定点三分","tier":"silver1","type":"投射"},{"name":"热区王者","tier":"silver2","type":"投射"},{"name":"定点射程无限","tier":"bronze","type":"投射"},{"name":"漂移中投","tier":"bronze","type":"投射"},{"name":"动态射程","tier":"silver1","type":"投射"},{"name":"四倍镜/八倍镜","tier":"silver1","type":"投射"},{"name":"良好手感","tier":"bronze","type":"投射"},{"name":"抗干扰三分","tier":"bronze","type":"投射"},{"name":"定海神针","tier":"bronze","type":"投射"},{"name":"冲框高手","tier":"silver2","type":"终结"},{"name":"快速起跳","tier":"silver2","type":"终结"},{"name":"二次进攻大师","tier":"bronze","type":"终结"},{"name":"花式上篮","tier":"silver1","type":"终结"},{"name":"吃饼大师","tier":"silver1","type":"终结"},{"name":"见缝插针","tier":"bronze","type":"组织"},{"name":"无限运球","tier":"silver1","type":"组织"},{"name":"脚踝终结者","tier":"silver2","type":"组织"},{"name":"背身克星","tier":"bronze","type":"防守"}],"hotzones":["three-left-wing","three-right-wing","two-c3-far","two-c2-far","two-c4-far","two-c2-near","two-c3-near","two-c4-near","two-c1-near","two-c5-near","two-c1-far","two-c5-far","two-c6-far","two-c0-far"],"builtin":false},{"id":"custom-1795227589793","name":"周靖博","pos":"PG|SG","h":175,"weight":72,"hand":"右手","team":"","img":null,"ovr":124,"rarity":"purple","special":"none","price":145.53,"ticket":null,"r":{"shoot":104,"mid":105,"three":110,"floater":90,"ft":112,"finish":107,"inside":110,"layup":118,"standDunk":0,"driveDunk":0,"drawFoul":94,"org":105,"handle":110,"catch":108,"pass":95,"perimeterDef":97,"intercept":102,"steal":90,"wingDef":101,"hustle":105,"lateral":89,"interiorDef":94,"block":96,"postDef":92,"post":108,"postFade":106,"postControl":114,"postHook":100,"strength":112,"ath":94,"offBallSpeed":88,"speed":101,"vertical":92,"rebound":103,"offReb":100,"defReb":107,"def":101},"badges":[{"name":"定点三分","tier":"silver1","type":"投射"},{"name":"电量充满","tier":"silver1","type":"投射"},{"name":"定点射程无限","tier":"silver1","type":"投射"},{"name":"四倍镜/八倍镜","tier":"silver2","type":"投射"},{"name":"定海神针","tier":"silver2","type":"投射"},{"name":"抗干扰三分","tier":"bronze","type":"投射"},{"name":"手感火热","tier":"bronze","type":"投射"},{"name":"良好手感","tier":"bronze","type":"投射"},{"name":"冲框高手","tier":"silver2","type":"终结"},{"name":"篮下霸主","tier":"silver2","type":"终结"},{"name":"花式上篮","tier":"bronze","type":"终结"},{"name":"热区王者","tier":"silver2","type":"投射"},{"name":"快速起跳","tier":"silver1","type":"终结"},{"name":"妙传高手","tier":"silver1","type":"组织"},{"name":"见缝插针","tier":"silver1","type":"组织"},{"name":"精准速递","tier":"bronze","type":"组织"},{"name":"无限运球","tier":"bronze","type":"组织"},{"name":"丝滑转身","tier":"bronze","type":"组织"},{"name":"斗牛犬","tier":"bronze","type":"防守"},{"name":"外线铁闸","tier":"silver1","type":"防守"}],"hotzones":["two-c1-near","three-left-wing","two-c3-far","three-right-wing","three-top","two-c2-far","two-c4-far","two-c2-near","two-c3-near","two-c4-near","two-c5-near","two-c0-near","two-c6-near"],"builtin":false},{"id":"custom-1795229777165","name":"周鹤楠","pos":"SG|PG","h":174,"weight":65,"hand":"右手","team":"","img":null,"ovr":121,"rarity":"purple","special":"none","price":45.35,"ticket":null,"r":{"shoot":95,"mid":96,"three":88,"floater":89,"ft":105,"finish":104,"inside":100,"layup":104,"standDunk":0,"driveDunk":0,"drawFoul":107,"org":100,"handle":95,"catch":99,"pass":107,"perimeterDef":106,"intercept":110,"steal":102,"wingDef":107,"hustle":104,"lateral":106,"interiorDef":90,"block":89,"postDef":92,"post":93,"postFade":96,"postControl":94,"postHook":77,"strength":104,"ath":97,"offBallSpeed":92,"speed":96,"vertical":102,"rebound":87,"offReb":84,"defReb":90,"def":107},"badges":[{"name":"外线铁闸","tier":"silver2","type":"防守"},{"name":"接球射手","tier":"silver2","type":"投射"},{"name":"电量充满","tier":"silver1","type":"投射"},{"name":"漂移中投","tier":"bronze","type":"投射"},{"name":"手感火热","tier":"bronze","type":"投射"},{"name":"四倍镜/八倍镜","tier":"bronze","type":"投射"},{"name":"热区王者","tier":"bronze","type":"投射"},{"name":"动态射程","tier":"silver1","type":"投射"},{"name":"冲框高手","tier":"silver1","type":"终结"},{"name":"二次进攻大师","tier":"silver1","type":"终结"},{"name":"转换高手","tier":"bronze","type":"终结"},{"name":"花式上篮","tier":"bronze","type":"终结"},{"name":"无限运球","tier":"bronze","type":"组织"},{"name":"四分卫长传","tier":"bronze","type":"组织"},{"name":"斗牛犬","tier":"bronze","type":"防守"},{"name":"拦截大师","tier":"silver1","type":"防守"}],"hotzones":["two-c1-near","two-c2-near","two-c2-far","two-c4-far","two-c4-near","two-c5-near","two-c3-far","two-c1-far","two-c5-far","two-c3-near"],"builtin":false},{"id":"custom-1795269912207","name":"方紫骏","pos":"PG|SG","h":173,"weight":65,"hand":"右手","team":"","img":null,"ovr":123,"rarity":"purple","special":"none","price":100.03,"ticket":null,"r":{"shoot":110,"mid":118,"three":101,"floater":109,"ft":110,"finish":114,"inside":111,"layup":123,"standDunk":0,"driveDunk":0,"drawFoul":107,"org":109,"handle":116,"catch":103,"pass":108,"perimeterDef":100,"intercept":100,"steal":94,"wingDef":97,"hustle":110,"lateral":101,"interiorDef":85,"block":84,"postDef":86,"post":105,"postFade":110,"postControl":112,"postHook":100,"strength":97,"ath":99,"offBallSpeed":93,"speed":103,"vertical":101,"rebound":87,"offReb":87,"defReb":88,"def":97},"badges":[{"name":"拦截大师","tier":"bronze","type":"防守"},{"name":"定点三分","tier":"silver1","type":"投射"},{"name":"电量充满","tier":"silver1","type":"投射"},{"name":"动态射程","tier":"silver1","type":"投射"},{"name":"无限开火","tier":"silver1","type":"投射"},{"name":"四倍镜/八倍镜","tier":"silver2","type":"投射"},{"name":"手感火热","tier":"silver2","type":"投射"},{"name":"抗干扰三分","tier":"bronze","type":"投射"},{"name":"关键先生","tier":"bronze","type":"投射"},{"name":"冲框高手","tier":"silver2","type":"终结"},{"name":"篮下霸主","tier":"silver2","type":"终结"},{"name":"错位专家","tier":"silver1","type":"终结"},{"name":"战术大师","tier":"bronze","type":"组织"},{"name":"快速起跳","tier":"silver1","type":"终结"},{"name":"二次进攻大师","tier":"silver1","type":"终结"},{"name":"斗牛犬","tier":"bronze","type":"防守"},{"name":"无限起跳","tier":"bronze","type":"防守"},{"name":"妙传高手","tier":"bronze","type":"组织"},{"name":"无限运球","tier":"silver2","type":"组织"}],"hotzones":["three-left-wing","three-right-wing","two-c0-near","three-left-corner","three-right-corner","two-c5-near","two-c6-near","two-c1-near","two-c2-near","two-c3-near","two-c4-near","two-c2-far","two-c4-far"],"builtin":false},{"id":"custom-1795312421985","name":"凌钰昊","pos":"PG|PF","h":167,"weight":50,"hand":"右手","team":"","img":null,"ovr":112,"rarity":"gold","special":"none","price":4.67,"ticket":null,"r":{"shoot":109,"mid":117,"three":105,"floater":106,"ft":108,"finish":94,"inside":100,"layup":94,"standDunk":0,"driveDunk":0,"drawFoul":89,"org":90,"handle":90,"catch":88,"pass":91,"perimeterDef":77,"intercept":73,"steal":82,"wingDef":74,"hustle":70,"lateral":85,"interiorDef":70,"block":70,"postDef":69,"post":85,"postFade":90,"postControl":92,"postHook":78,"strength":80,"ath":86,"offBallSpeed":85,"speed":91,"vertical":82,"rebound":78,"offReb":78,"defReb":78,"def":74},"badges":[{"name":"漂移中投","tier":"bronze","type":"投射"},{"name":"动态射程","tier":"bronze","type":"投射"},{"name":"无限开火","tier":"bronze","type":"投射"},{"name":"四倍镜/八倍镜","tier":"silver1","type":"投射"},{"name":"良好手感","tier":"silver1","type":"投射"},{"name":"专注射手","tier":"silver1","type":"投射"},{"name":"花式上篮","tier":"bronze","type":"终结"},{"name":"二次进攻大师","tier":"bronze","type":"终结"},{"name":"错位专家","tier":"bronze","type":"终结"},{"name":"无限运球","tier":"bronze","type":"组织"},{"name":"丝滑转身","tier":"silver1","type":"组织"}],"hotzones":["two-c2-near","two-c4-near","three-top","two-c1-near","two-c5-near","two-c2-far","two-c4-far"],"builtin":false},{"id":"custom-1795614402372","name":"许宇哲·时刻","pos":"C","h":182,"weight":60,"hand":"右手","team":"","img":null,"ovr":126,"rarity":"purple","special":"moment","price":null,"ticket":1000,"r":{"shoot":96,"mid":110,"three":89,"floater":90,"ft":92,"finish":105,"inside":116,"layup":95,"standDunk":0,"driveDunk":0,"drawFoul":85,"org":96,"handle":90,"catch":100,"pass":103,"perimeterDef":110,"intercept":112,"steal":110,"wingDef":115,"hustle":113,"lateral":95,"interiorDef":116,"block":124,"postDef":110,"post":100,"postFade":90,"postControl":105,"postHook":85,"strength":120,"ath":79,"offBallSpeed":80,"speed":72,"vertical":90,"rebound":121,"offReb":123,"defReb":119,"def":115},"badges":[{"name":"接球射手","tier":"bronze","type":"投射"},{"name":"漂移中投","tier":"silver1","type":"投射"},{"name":"良好手感","tier":"bronze","type":"投射"},{"name":"快速起跳","tier":"silver1","type":"终结"},{"name":"二次进攻大师","tier":"silver2","type":"终结"},{"name":"吃饼大师","tier":"silver2","type":"终结"},{"name":"子弹传球","tier":"bronze","type":"组织"},{"name":"直升机","tier":"silver1","type":"防守"},{"name":"追帽大师","tier":"silver2","type":"防守"},{"name":"封锁篮筐","tier":"silver2","type":"防守"},{"name":"外线铁闸","tier":"silver2","type":"防守"},{"name":"不动如山","tier":"silver2","type":"防守"},{"name":"篮下霸主","tier":"silver2","type":"终结"},{"name":"定点三分","tier":"bronze","type":"投射"},{"name":"见缝插针","tier":"silver1","type":"组织"},{"name":"电量充满","tier":"silver1","type":"投射"},{"name":"动态射程","tier":"silver1","type":"投射"},{"name":"内线魔术师","tier":"silver1","type":"组织"},{"name":"斗牛犬","tier":"bronze","type":"防守"},{"name":"背身克星","tier":"silver1","type":"防守"}],"hotzones":["two-c2-near","two-c3-near","two-c4-near","two-c5-far","two-c1-far","two-c4-far","two-c6-far","two-c0-far","two-c3-far","two-c2-far","three-top"],"builtin":false},{"id":"custom-1796304346008","name":"王茂行","pos":"PF|PG","h":170,"weight":60,"hand":"右手","team":"","img":null,"ovr":113,"rarity":"gold","special":"none","price":9,"ticket":null,"r":{"shoot":97,"mid":98,"three":93,"floater":99,"ft":98,"finish":96,"inside":102,"layup":95,"standDunk":0,"driveDunk":0,"drawFoul":90,"org":103,"handle":102,"catch":102,"pass":105,"perimeterDef":94,"intercept":100,"steal":94,"wingDef":95,"hustle":97,"lateral":88,"interiorDef":94,"block":92,"postDef":96,"post":97,"postFade":95,"postControl":98,"postHook":90,"strength":105,"ath":87,"offBallSpeed":88,"speed":88,"vertical":85,"rebound":96,"offReb":95,"defReb":97,"def":95},"badges":[{"name":"手感火热","tier":"silver1","type":"投射"},{"name":"无限开火","tier":"silver1","type":"投射"},{"name":"接球射手","tier":"bronze","type":"投射"},{"name":"篮下霸主","tier":"bronze","type":"终结"},{"name":"错位专家","tier":"bronze","type":"终结"},{"name":"二次进攻大师","tier":"silver1","type":"终结"},{"name":"外线铁闸","tier":"bronze","type":"防守"},{"name":"子弹传球","tier":"bronze","type":"组织"},{"name":"转换高手","tier":"bronze","type":"终结"},{"name":"反抢高手","tier":"silver1","type":"防守"},{"name":"脚踝终结者","tier":"bronze","type":"组织"}],"hotzones":["two-c2-far","two-c1-near","two-c2-near","two-c3-near","two-c4-near","two-c5-near","two-c4-far","two-c3-far"],"builtin":false},{"id":"custom-1796304836066","name":"王玄朴","pos":"SF|PF","h":171,"weight":57,"hand":"右手","team":"","img":null,"ovr":98,"rarity":"silver","special":"none","price":1.2,"ticket":null,"r":{"shoot":81,"mid":87,"three":77,"floater":78,"ft":80,"finish":83,"inside":90,"layup":78,"standDunk":0,"driveDunk":0,"drawFoul":82,"org":84,"handle":79,"catch":89,"pass":84,"perimeterDef":83,"intercept":82,"steal":78,"wingDef":80,"hustle":85,"lateral":86,"interiorDef":72,"block":71,"postDef":72,"post":77,"postFade":77,"postControl":80,"postHook":74,"strength":78,"ath":85,"offBallSpeed":85,"speed":80,"vertical":88,"rebound":82,"offReb":81,"defReb":84,"def":80},"badges":[{"name":"漂移中投","tier":"bronze","type":"投射"},{"name":"接球射手","tier":"bronze","type":"投射"},{"name":"专注射手","tier":"bronze","type":"投射"},{"name":"见缝插针","tier":"bronze","type":"组织"},{"name":"妙传高手","tier":"bronze","type":"组织"},{"name":"二次进攻大师","tier":"bronze","type":"终结"}],"hotzones":["two-c2-near","two-c4-near","two-c3-near","two-c2-far","two-c4-far"],"builtin":false},{"id":"custom-1796305189078","name":"李旻轩","pos":"PG|SG","h":180,"weight":null,"hand":"右手","team":"","img":null,"ovr":121,"rarity":"purple","special":"none","price":29.4,"ticket":null,"r":{"shoot":93,"mid":95,"three":89,"floater":95,"ft":95,"finish":96,"inside":96,"layup":97,"standDunk":0,"driveDunk":0,"drawFoul":95,"org":94,"handle":96,"catch":92,"pass":94,"perimeterDef":107,"intercept":104,"steal":107,"wingDef":104,"hustle":110,"lateral":110,"interiorDef":96,"block":99,"postDef":93,"post":91,"postFade":92,"postControl":92,"postHook":90,"strength":90,"ath":110,"offBallSpeed":107,"speed":110,"vertical":113,"rebound":98,"offReb":99,"defReb":96,"def":104},"badges":[{"name":"动态射程","tier":"silver1","type":"投射"},{"name":"接球射手","tier":"bronze","type":"投射"},{"name":"无限开火","tier":"silver2","type":"投射"},{"name":"漂移中投","tier":"silver2","type":"投射"},{"name":"电量充满","tier":"silver2","type":"投射"},{"name":"热区王者","tier":"bronze","type":"投射"},{"name":"冲框高手","tier":"silver2","type":"终结"},{"name":"花式上篮","tier":"silver1","type":"终结"},{"name":"二次进攻大师","tier":"silver1","type":"终结"},{"name":"妙传高手","tier":"bronze","type":"组织"},{"name":"错位专家","tier":"silver1","type":"终结"},{"name":"战术大师","tier":"silver1","type":"组织"},{"name":"无限起跳","tier":"silver2","type":"防守"}],"hotzones":["two-c1-near","two-c2-near","two-c3-near","two-c4-near","two-c5-near","two-c5-far","two-c4-far","two-c2-far","two-c3-far","two-c1-far"],"builtin":false},{"id":"custom-1796305505529","name":"张泽诚","pos":"SF|PF","h":168,"weight":53,"hand":"右手","team":"","img":null,"ovr":96,"rarity":"silver","special":"none","price":1.2,"ticket":null,"r":{"shoot":79,"mid":85,"three":75,"floater":76,"ft":77,"finish":85,"inside":88,"layup":80,"standDunk":0,"driveDunk":0,"drawFoul":88,"org":79,"handle":78,"catch":80,"pass":79,"perimeterDef":76,"intercept":78,"steal":80,"wingDef":74,"hustle":71,"lateral":79,"interiorDef":71,"block":71,"postDef":70,"post":74,"postFade":80,"postControl":79,"postHook":68,"strength":69,"ath":73,"offBallSpeed":74,"speed":72,"vertical":73,"rebound":74,"offReb":76,"defReb":72,"def":74},"badges":[{"name":"接球射手","tier":"bronze","type":"投射"},{"name":"转换高手","tier":"bronze","type":"终结"},{"name":"灵蛇出洞","tier":"bronze","type":"防守"}],"hotzones":["two-c2-near","two-c4-near","two-c3-near","two-c3-far"],"builtin":false},{"id":"custom-1796391101470","name":"范子赫","pos":"C|PG","h":172,"weight":61,"hand":"右手","team":"","img":null,"ovr":124,"rarity":"purple","special":"none","price":123,"ticket":null,"r":{"shoot":95,"mid":93,"three":88,"floater":102,"ft":96,"finish":112,"inside":108,"layup":116,"standDunk":0,"driveDunk":0,"drawFoul":112,"org":102,"handle":110,"catch":96,"pass":100,"perimeterDef":101,"intercept":92,"steal":109,"wingDef":95,"hustle":107,"lateral":104,"interiorDef":100,"block":97,"postDef":103,"post":101,"postFade":93,"postControl":106,"postHook":90,"strength":113,"ath":117,"offBallSpeed":113,"speed":121,"vertical":121,"rebound":92,"offReb":92,"defReb":92,"def":95},"badges":[{"name":"热区王者","tier":"silver2","type":"投射"},{"name":"动态射程","tier":"silver1","type":"投射"},{"name":"冲框高手","tier":"silver2","type":"终结"},{"name":"关键先生","tier":"silver2","type":"投射"},{"name":"四倍镜/八倍镜","tier":"silver1","type":"投射"},{"name":"篮下霸主","tier":"silver2","type":"终结"},{"name":"花式上篮","tier":"silver2","type":"终结"},{"name":"无限运球","tier":"silver2","type":"组织"},{"name":"二次进攻大师","tier":"silver2","type":"终结"},{"name":"沉底步高手","tier":"silver1","type":"终结"},{"name":"折叠好手","tier":"silver1","type":"终结"},{"name":"内线魔术师","tier":"bronze","type":"组织"},{"name":"妙传高手","tier":"bronze","type":"组织"},{"name":"闪电第一步","tier":"silver1","type":"组织"},{"name":"丝滑转身","tier":"silver1","type":"组织"},{"name":"不知疲倦","tier":"silver1","type":"防守"},{"name":"精准速递","tier":"bronze","type":"组织"},{"name":"三威胁大师","tier":"bronze","type":"组织"}],"hotzones":["two-c1-near","two-c2-near","two-c3-near","two-c4-near","two-c5-near","two-c6-far","two-c5-far","two-c4-far","two-c3-far","two-c2-far","two-c1-far","two-c0-far"],"builtin":false},{"id":"custom-1796392457411","name":"张子墨","pos":"C|PF","h":180,"weight":77,"hand":"右手","team":"","img":null,"ovr":113,"rarity":"gold","special":"none","price":15.2,"ticket":null,"r":{"shoot":82,"mid":91,"three":76,"floater":83,"ft":80,"finish":95,"inside":106,"layup":88,"standDunk":0,"driveDunk":0,"drawFoul":90,"org":95,"handle":88,"catch":98,"pass":98,"perimeterDef":87,"intercept":89,"steal":84,"wingDef":90,"hustle":92,"lateral":85,"interiorDef":97,"block":102,"postDef":93,"post":86,"postFade":77,"postControl":88,"postHook":74,"strength":107,"ath":76,"offBallSpeed":77,"speed":76,"vertical":75,"rebound":104,"offReb":100,"defReb":108,"def":90},"badges":[{"name":"二次进攻大师","tier":"bronze","type":"终结"},{"name":"三威胁大师","tier":"bronze","type":"组织"},{"name":"直升机","tier":"silver1","type":"防守"},{"name":"封锁篮筐","tier":"silver1","type":"防守"},{"name":"拦截大师","tier":"bronze","type":"防守"},{"name":"背身克星","tier":"silver2","type":"防守"},{"name":"无限起跳","tier":"silver2","type":"防守"},{"name":"内线魔术师","tier":"silver1","type":"组织"},{"name":"篮下霸主","tier":"bronze","type":"终结"},{"name":"转换高手","tier":"bronze","type":"终结"}],"hotzones":["two-c2-near","two-c4-near","two-c5-near","two-c1-near","two-c3-far","two-c3-near"],"builtin":false},{"id":"custom-1796519690636","name":"王昱涵","pos":"C","h":184,"weight":67,"hand":"右手","team":"","img":null,"ovr":113,"rarity":"gold","special":"none","price":10.5,"ticket":null,"r":{"shoot":84,"mid":91,"three":74,"floater":90,"ft":81,"finish":96,"inside":109,"layup":88,"standDunk":0,"driveDunk":0,"drawFoul":90,"org":93,"handle":85,"catch":102,"pass":94,"perimeterDef":90,"intercept":94,"steal":90,"wingDef":92,"hustle":96,"lateral":79,"interiorDef":97,"block":100,"postDef":95,"post":97,"postFade":95,"postControl":98,"postHook":95,"strength":100,"ath":79,"offBallSpeed":77,"speed":80,"vertical":81,"rebound":108,"offReb":109,"defReb":107,"def":92},"badges":[{"name":"追帽大师","tier":"silver1","type":"防守"},{"name":"外线铁闸","tier":"bronze","type":"防守"},{"name":"不动如山","tier":"silver2","type":"防守"},{"name":"直升机","tier":"silver2","type":"防守"},{"name":"无限起跳","tier":"silver1","type":"防守"},{"name":"内线魔术师","tier":"bronze","type":"组织"},{"name":"二次进攻大师","tier":"silver1","type":"终结"},{"name":"错位专家","tier":"silver1","type":"终结"},{"name":"动态射程","tier":"bronze","type":"投射"},{"name":"快速起跳","tier":"bronze","type":"终结"},{"name":"篮下霸主","tier":"bronze","type":"终结"}],"hotzones":["two-c3-near","two-c4-near","two-c5-near","two-c1-near","two-c4-far","two-c2-near","two-c2-far"],"builtin":false},{"id":"custom-1796520918080","name":"尚锦潼","pos":"C|PF","h":177,"weight":61,"hand":"右手","team":"","img":null,"ovr":125,"rarity":"purple","special":"none","price":193.9,"ticket":null,"r":{"shoot":109,"mid":114,"three":100,"floater":111,"ft":110,"finish":117,"inside":118,"layup":120,"standDunk":0,"driveDunk":0,"drawFoul":112,"org":97,"handle":105,"catch":95,"pass":92,"perimeterDef":99,"intercept":98,"steal":90,"wingDef":104,"hustle":100,"lateral":102,"interiorDef":107,"block":108,"postDef":106,"post":110,"postFade":112,"postControl":110,"postHook":108,"strength":110,"ath":102,"offBallSpeed":97,"speed":104,"vertical":105,"rebound":105,"offReb":103,"defReb":107,"def":104},"badges":[{"name":"漂移中投","tier":"silver2","type":"投射"},{"name":"关键先生","tier":"silver2","type":"投射"},{"name":"热区王者","tier":"silver2","type":"投射"},{"name":"四倍镜/八倍镜","tier":"silver2","type":"投射"},{"name":"手感火热","tier":"silver2","type":"投射"},{"name":"定海神针","tier":"silver2","type":"投射"},{"name":"冲框高手","tier":"silver2","type":"终结"},{"name":"无限开火","tier":"bronze","type":"投射"},{"name":"花式上篮","tier":"bronze","type":"终结"},{"name":"二次进攻大师","tier":"silver2","type":"终结"},{"name":"折叠好手","tier":"silver2","type":"终结"},{"name":"三威胁大师","tier":"silver2","type":"组织"},{"name":"丝滑转身","tier":"silver2","type":"组织"},{"name":"脚踝终结者","tier":"bronze","type":"组织"},{"name":"无限运球","tier":"bronze","type":"组织"},{"name":"外线铁闸","tier":"bronze","type":"防守"},{"name":"封锁篮筐","tier":"silver2","type":"防守"},{"name":"反抢高手","tier":"bronze","type":"防守"},{"name":"战术大师","tier":"bronze","type":"组织"},{"name":"内线魔术师","tier":"bronze","type":"组织"}],"hotzones":["three-left-wing","three-top","three-right-wing","two-c1-far","two-c1-near","two-c2-near","two-c2-far","two-c3-far","two-c4-far","two-c5-far","two-c5-near","two-c4-near","two-c6-far","two-c0-far"],"builtin":false},{"id":"custom-1796522371620","name":"尚锦潼·时刻","pos":"C|PF","h":177,"weight":61,"hand":"右手","team":"","img":null,"ovr":127,"rarity":"purple","special":"moment","price":null,"ticket":2000,"r":{"shoot":115,"mid":120,"three":110,"floater":115,"ft":115,"finish":122,"inside":123,"layup":126,"standDunk":0,"driveDunk":0,"drawFoul":117,"org":100,"handle":110,"catch":95,"pass":95,"perimeterDef":106,"intercept":107,"steal":97,"wingDef":110,"hustle":108,"lateral":108,"interiorDef":107,"block":108,"postDef":106,"post":115,"postFade":118,"postControl":118,"postHook":110,"strength":114,"ath":109,"offBallSpeed":110,"speed":108,"vertical":108,"rebound":113,"offReb":111,"defReb":115,"def":110},"badges":[{"name":"漂移中投","tier":"silver2","type":"投射"},{"name":"关键先生","tier":"gold","type":"投射"},{"name":"热区王者","tier":"silver2","type":"投射"},{"name":"四倍镜/八倍镜","tier":"silver2","type":"投射"},{"name":"手感火热","tier":"silver2","type":"投射"},{"name":"定海神针","tier":"silver2","type":"投射"},{"name":"冲框高手","tier":"silver2","type":"终结"},{"name":"无限开火","tier":"silver2","type":"投射"},{"name":"花式上篮","tier":"bronze","type":"终结"},{"name":"二次进攻大师","tier":"silver2","type":"终结"},{"name":"折叠好手","tier":"silver2","type":"终结"},{"name":"三威胁大师","tier":"silver2","type":"组织"},{"name":"丝滑转身","tier":"silver2","type":"组织"},{"name":"脚踝终结者","tier":"bronze","type":"组织"},{"name":"无限运球","tier":"bronze","type":"组织"},{"name":"外线铁闸","tier":"bronze","type":"防守"},{"name":"封锁篮筐","tier":"silver2","type":"防守"},{"name":"反抢高手","tier":"silver2","type":"防守"},{"name":"战术大师","tier":"silver2","type":"组织"},{"name":"内线魔术师","tier":"silver2","type":"组织"},{"name":"篮下霸主","tier":"silver2","type":"终结"},{"name":"转换高手","tier":"silver2","type":"终结"},{"name":"错位专家","tier":"silver2","type":"终结"}],"hotzones":["three-left-wing","three-top","three-right-wing","two-c1-far","two-c1-near","two-c2-near","two-c2-far","two-c3-far","two-c4-far","two-c5-far","two-c5-near","two-c4-near","two-c6-far","two-c0-far","two-c0-near","two-c6-near","two-c3-near"],"builtin":false},{"id":"custom-1796522913470","name":"范子赫·时刻","pos":"C|PG","h":172,"weight":61,"hand":"右手","team":"","img":null,"ovr":126,"rarity":"purple","special":"moment","price":null,"ticket":1000,"r":{"shoot":103,"mid":107,"three":92,"floater":108,"ft":106,"finish":117,"inside":115,"layup":125,"standDunk":0,"driveDunk":0,"drawFoul":110,"org":102,"handle":118,"catch":96,"pass":100,"perimeterDef":101,"intercept":92,"steal":109,"wingDef":95,"hustle":107,"lateral":104,"interiorDef":100,"block":97,"postDef":103,"post":105,"postFade":95,"postControl":110,"postHook":90,"strength":115,"ath":120,"offBallSpeed":115,"speed":127,"vertical":121,"rebound":98,"offReb":101,"defReb":96,"def":95},"badges":[{"name":"热区王者","tier":"silver2","type":"投射"},{"name":"动态射程","tier":"silver2","type":"投射"},{"name":"冲框高手","tier":"silver2","type":"终结"},{"name":"关键先生","tier":"silver2","type":"投射"},{"name":"四倍镜/八倍镜","tier":"silver2","type":"投射"},{"name":"篮下霸主","tier":"silver2","type":"终结"},{"name":"花式上篮","tier":"silver2","type":"终结"},{"name":"无限运球","tier":"silver2","type":"组织"},{"name":"二次进攻大师","tier":"silver2","type":"终结"},{"name":"沉底步高手","tier":"silver2","type":"终结"},{"name":"折叠好手","tier":"silver2","type":"终结"},{"name":"内线魔术师","tier":"bronze","type":"组织"},{"name":"妙传高手","tier":"bronze","type":"组织"},{"name":"闪电第一步","tier":"silver2","type":"组织"},{"name":"丝滑转身","tier":"silver2","type":"组织"},{"name":"不知疲倦","tier":"silver2","type":"防守"},{"name":"精准速递","tier":"bronze","type":"组织"},{"name":"三威胁大师","tier":"bronze","type":"组织"},{"name":"反抢高手","tier":"silver2","type":"防守"},{"name":"无限起跳","tier":"silver2","type":"防守"},{"name":"无限开火","tier":"silver2","type":"投射"},{"name":"见缝插针","tier":"bronze","type":"组织"}],"hotzones":["two-c1-near","two-c2-near","two-c3-near","two-c4-near","two-c5-near","two-c5-far","two-c4-far","two-c3-far","two-c2-far","two-c1-far","two-c0-near","two-c6-near","three-left-wing","three-right-wing"],"builtin":false},{"id":"custom-1796523671479","name":"潘奕辰","pos":"SF|PF","h":163,"weight":49,"hand":"右手","team":"","img":null,"ovr":98,"rarity":"silver","special":"none","price":4,"ticket":null,"r":{"shoot":82,"mid":89,"three":77,"floater":85,"ft":76,"finish":86,"inside":100,"layup":75,"standDunk":0,"driveDunk":0,"drawFoul":90,"org":88,"handle":80,"catch":97,"pass":87,"perimeterDef":80,"intercept":77,"steal":84,"wingDef":75,"hustle":75,"lateral":90,"interiorDef":67,"block":68,"postDef":66,"post":69,"postFade":68,"postControl":75,"postHook":66,"strength":70,"ath":91,"offBallSpeed":90,"speed":95,"vertical":89,"rebound":78,"offReb":77,"defReb":79,"def":75},"badges":[{"name":"见缝插针","tier":"bronze","type":"组织"},{"name":"良好手感","tier":"silver1","type":"投射"},{"name":"接球射手","tier":"silver1","type":"投射"},{"name":"热区王者","tier":"bronze","type":"投射"},{"name":"精准速递","tier":"bronze","type":"组织"},{"name":"子弹传球","tier":"bronze","type":"组织"}],"hotzones":["two-c2-near","two-c3-near","two-c4-near","two-c5-far","two-c1-far","two-c1-near","two-c5-near"],"builtin":false}]};</script>
+
+<script>
+(() => {
+'use strict';
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const clone=o=>JSON.parse(JSON.stringify(o));
+const FAV_KEY='fgrade_card_favorites_v1';
+const SEEN_KEY='fgrade_card_seen_v1';
+const DB_KEY='f_grade_player_db_v1';
+const INLINE_SNAPSHOT=window.FGRADE_INLINE_SNAPSHOT||null;
+const RARITY={silver:'银',gold:'金',purple:'紫'};
+const SPECIAL={none:'普通',memory:'回忆',moment:'时刻'};
+const RARITY_ORDER={purple:0,gold:1,silver:2};
+const ATTR_GROUPS=[
+  {title:'投射',items:[['shoot','投射'],['mid','中投'],['three','三分'],['floater','抛投'],['ft','罚球']]},
+  {title:'终结 / 组织',items:[['finish','终结'],['inside','近投'],['layup','上篮'],['standDunk','原地灌篮'],['driveDunk','突破灌篮'],['drawFoul','造犯规'],['org','组织'],['handle','控球'],['catch','接球'],['pass','传球']]},
+  {title:'外线防守 / 运动',items:[['perimeterDef','外防'],['intercept','拦截'],['steal','抢断'],['wingDef','外线防守'],['hustle','争抢'],['lateral','横移速度']]},
+  {title:'内线防守',items:[['interiorDef','内防'],['block','盖帽'],['postDef','内线防守']]},
+  {title:'背身 / 力量',items:[['post','背身'],['postFade','背身后仰'],['postControl','背身控制'],['postHook','背身勾射'],['strength','力量']]},
+  {title:'运动',items:[['ath','运动'],['offBallSpeed','无球速度'],['speed','持球速度'],['vertical','弹跳']]},
+  {title:'篮板',items:[['rebound','篮板'],['offReb','进攻篮板'],['defReb','防守篮板']]}
+];
+const ATTR_KEYS=[...new Set(ATTR_GROUPS.flatMap(g=>g.items.map(i=>i[0])).concat(['def','wingDef']))];
+const CORE=[['inside','近投'],['mid','中投'],['three','三分'],['handle','控球'],['def','外防'],['speed','速度'],['pass','传球'],['rebound','篮板']];
+const CORE_LABEL=Object.fromEntries(CORE);
+const DEFAULT_R=Object.fromEntries(ATTR_KEYS.map(k=>[k,80]));
+const TIERS={bronze:'铜',silver1:'银Ⅰ',silver2:'银Ⅱ',gold:'金'};
+const OUTER=[
+  {id:'three-left-corner',label:'三分 · 左底角',a0:180,a1:144},
+  {id:'three-left-wing',label:'三分 · 左45°',a0:144,a1:108},
+  {id:'three-top',label:'三分 · 正弧顶',a0:108,a1:72},
+  {id:'three-right-wing',label:'三分 · 右45°',a0:72,a1:36},
+  {id:'three-right-corner',label:'三分 · 右底角',a0:36,a1:0}
+];
+const INNER_COLS=['左底','左45°','左中','中路','右中','右45°','右底'];
+const INNER_ROWS=['近框','中距'];
+const INNER=[];
+INNER_COLS.forEach((c,ci)=>INNER_ROWS.forEach((r,ri)=>INNER.push({id:`two-c${ci}-${ri?'far':'near'}`,label:`两分 · ${r} · ${c}`,ci,ri})));
+const HOT=[...OUTER,...INNER];
+const HOT_MAP=Object.fromEntries(HOT.map(z=>[z.id,z]));
+
+let players=[], source='none', filtered=[], currentId=null;
+let favorites=new Set(asArray(loadJSON(FAV_KEY,[])));
+let seenIds=new Set(asArray(loadJSON(SEEN_KEY,[])));
+let sessionNew=new Set();
+let firstLoad=true;
+let lastSignature='';
+const F={quality:'all',special:'all',pos:'all',ovr:'all',badgeType:'all',fav:false,search:'',sort:'ovr-desc'};
+
+function loadJSON(k,d){try{const v=JSON.parse(localStorage.getItem(k)||'null');return v??d}catch(e){return d}}
+function asArray(v){return Array.isArray(v)?v:[]}
+async function fetchJSON(url,ms=4500){
+  const c=new AbortController();const timer=setTimeout(()=>c.abort(),ms);
+  try{const res=await fetch(url,{cache:'no-store',signal:c.signal});return res}finally{clearTimeout(timer)}
+}
+function saveJSON(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function rating(v){const n=Number(v);return Number.isFinite(n)?clamp(Math.round(n),0,130):80}
+function statClass(v){const n=Number(v)||0;return n<80?'stat-low':n<110?'stat-mid':'stat-high'}
+function fade(v){return v<80?'#7c879b':v<110?'#5be0a0':'#b184ff'}
+function topStats(p,n=3){
+  return CORE.map(([k,l])=>({k,l,v:Number(p.r[k])||0})).sort((a,b)=>b.v-a.v).slice(0,n);
+}
+function ovrOf(p){return Number(p.ovr)||Math.round(CORE.reduce((s,[k])=>s+(Number(p.r[k])||0),0)/8)||0}
+function normalize(p,index){
+  const r={...DEFAULT_R};
+  const src=p&&p.r?p.r:{};
+  ATTR_KEYS.forEach(k=>{if(Number.isFinite(Number(src[k])))r[k]=rating(src[k])});
+  if(!Number.isFinite(Number(src.wingDef))&&Number.isFinite(Number(src.def)))r.wingDef=rating(src.def);
+  r.def=Number.isFinite(Number(src.def))?rating(src.def):r.wingDef;
+  const badges=Array.isArray(p?.badges)?p.badges.filter(b=>b&&b.name).map(b=>({name:String(b.name),tier:TIERS[b.tier]?b.tier:'bronze',type:String(b.type||'未分类')})):[];
+  const hot=Array.isArray(p?.hotzones)?[...new Set(p.hotzones.filter(id=>HOT_MAP[id]))]:[];
+  const ov=clamp(Number(p?.ovr)||ovrOf({r})||0,0,150);
+  const pos=String(p?.pos||'SF');
+  return {
+    id:String(p?.id||('p-'+index)),
+    name:String(p?.name||'未命名球员'),pos,h:Number(p?.h)||180,
+    weight:p?.weight??null,hand:p?.hand||'右手',team:String(p?.team||''),
+    img:p?.img||null,ovr:ov,
+    rarity:RARITY[p?.rarity]?p?.rarity:(ov>=122?'purple':ov>=117?'gold':'silver'),
+    special:SPECIAL[p?.special]?p?.special:'none',
+    price:(Number.isFinite(Number(p?.price))&&Number(p.price)>0)?Number(p.price):null,
+    ticket:(Number.isFinite(Number(p?.ticket))&&Number(p.ticket)>0)?Number(p.ticket):null,
+    r,badges,hotzones:hot,builtin:!!p?.builtin,_index:index
+  };
+}
+/* 时刻球员不走转会，只有荣耀券兑换价 */
+const MOMENT_TICKET = {'吕亦寒·时刻':1000,'杨宗澈·时刻':1000,'吴大庆·时刻':2000,'许宇哲·时刻':1000,'尚锦潼·时刻':2000,'范子赫·时刻':1000};
+function priceLabel(p){
+  if(p&&Number.isFinite(Number(p.price))&&Number(p.price)>0) return {text:p.price+' 万',tip:'转会身价',kind:'cash'};
+  if(p&&p.special==='moment'){const t=Number(p.ticket)||MOMENT_TICKET[p.name]||800;return {text:'券 '+t,tip:'荣耀券兑换',kind:'ticket'};}
+  return {text:'未定价',tip:'暂未定价',kind:'none'};
+}
+function priceHTML(p,cls){
+  const r=priceLabel(p);
+  return `<span class="${cls} ${r.kind}" title="${r.tip}">${r.text}</span>`;
+}
+function sourceLabel(){return source==='server'?'服务器实时':source==='local'?'浏览器缓存':source==='snapshot'?'内置快照':source==='builtin'?'内置数据':'无数据'}
+function syncText(){
+  const s=$('#sync'),t=$('#syncText');
+  s.classList.toggle('local',source!=='server');
+  s.classList.toggle('off',source==='none');
+  if(source==='server')t.textContent='LIVE · 服务器 · '+players.length+' 张';
+  else if(source==='local')t.textContent='缓存模式 · '+players.length+' 张 · 启动 bat 同步';
+  else if(source==='snapshot')t.textContent='内置快照 · '+players.length+' 张 · 可在服务器启动后实时更新';
+  else if(source==='builtin')t.textContent='内置数据 · '+players.length+' 张';
+  else t.textContent='未连接';
+}
+async function loadDB(notify=false){
+  let raw=null, src='none', errMsg='', srcStamp=0;
+  try{
+    try{
+      const res=await fetchJSON('/api/players',4500);
+      if(res&&res.ok){const d=await res.json();if(d&&Array.isArray(d.players)){raw=d.players;src='server';srcStamp=Number(d.updatedAt)||0}}
+    }catch(e){errMsg=e&&e.name==='AbortError'?'服务器超过 4.5 秒未响应':String(e&&e.message||e)}
+    if(!raw){
+      const candidates=[];
+      try{
+        const d=JSON.parse(localStorage.getItem(DB_KEY)||'null');
+        if(d&&Array.isArray(d.players)&&d.players.length)candidates.push({src:'local',raw:d.players,stamp:Number(d.updatedAt)||0});
+      }catch(e){}
+      const ext=window.FGRADE_ALBUM_SNAPSHOT;
+      if(ext&&Array.isArray(ext.players)&&ext.players.length)candidates.push({src:'snapshot',raw:ext.players,stamp:Number(ext.updatedAt)||0});
+      if(INLINE_SNAPSHOT&&Array.isArray(INLINE_SNAPSHOT.players)&&INLINE_SNAPSHOT.players.length)candidates.push({src:'snapshot',raw:INLINE_SNAPSHOT.players,stamp:Number(INLINE_SNAPSHOT.updatedAt)||0});
+      const best=candidates.sort((a,b)=>b.stamp-a.stamp)[0];
+      if(best){raw=best.raw;src=best.src;srcStamp=Number(best.stamp)||0;}
+    }
+    if(!raw&&window.FGRADE_BASE_PLAYERS&&window.FGRADE_BASE_PLAYERS.length){raw=window.FGRADE_BASE_PLAYERS;src='builtin'}
+    if(!raw){raw=[];src='none'}
+    raw=raw.filter(p=>p&&p.id!=='rookie');
+    if((src==='server'||src==='snapshot')&&raw.length){
+      try{localStorage.setItem(DB_KEY,JSON.stringify({version:2,updatedAt:srcStamp||Date.now(),players:raw}))}catch(e){}
+    }
+    source=src;
+    players=raw.map(normalize).filter(p=>p.name);
+    players.sort((a,b)=>b.ovr-a.ovr||a.name.localeCompare(b.name,'zh'));
+    const sig=JSON.stringify(players);
+    const newOnes=[];
+    if(firstLoad){
+      const had=seenIds.size>0;
+      players.forEach(p=>{if(had&&!seenIds.has(p.id))newOnes.push(p.id)});
+      firstLoad=false;
+    }else{
+      players.forEach(p=>{if(!seenIds.has(p.id))newOnes.push(p.id)});
+    }
+    if(newOnes.length){newOnes.forEach(id=>sessionNew.add(id));showToast('卡池更新：新增 '+newOnes.length+' 张卡');}
+    players.forEach(p=>seenIds.add(p.id));
+    saveJSON(SEEN_KEY,[...seenIds]);
+    const changed=sig!==lastSignature;
+    lastSignature=sig;
+    if(changed||notify){
+      try{renderAll()}catch(e){console.error(e);showToast('卡面渲染出错：'+(e.message||e))}
+      if(notify&&source==='server')showToast('卡池已刷新');
+    }
+    if(currentId&&players.find(p=>p.id===currentId))renderDetail(players.find(p=>p.id===currentId));
+    if(source!=='server'&&errMsg&&notify)showToast('服务器连接失败，已显示缓存数据');
+  }catch(e){
+    console.error(e);
+    source='none';
+    const t=$('#syncText');if(t)t.textContent='加载失败 · 请刷新';
+    const empty=$('#empty');if(empty){empty.hidden=false;empty.innerHTML='<b>卡册加载失败</b>'+(e.message||e)+'<br><br>请刷新页面；如果服务器没启动，双击「启动球员编辑器.bat」。'}
+    showToast('卡册加载失败：'+(e.message||e));
+  }finally{
+    syncText();
+    if(source==='none'){const t=$('#syncText');if(t)t.textContent='连接失败 · 请启动服务';}
+  }
+}
+function showToast(msg){
+  const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(showToast._t);
+  showToast._t=setTimeout(()=>t.classList.remove('on'),2200);
+}
+function portraitHTML(p){
+  const initial=esc((p.name||'?')[0]);
+  const img=p.img?`<img src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy" onerror="this.style.display='none'">`:'';
+  return `<div class="ph-card"><span class="ph-brand">F GRADE</span><span class="ph-pos">${esc(p.pos)}</span><span class="ph-ring"></span><span class="ph-initial">${initial}</span><span class="ph-note">NO PORTRAIT</span><span class="ph-num">${p.ovr}</span></div>${img}`;
+}
+function keyStats(p){return topStats(p,3)}
+function cardHTML(p){
+  const q=statClass;
+  const newCls=sessionNew.has(p.id)?'<span class="card-new">NEW</span>':'';
+  const fav=favorites.has(p.id)?'on':'';
+  const ribbon=p.special!=='none'?`<span class="card-ribbon">${SPECIAL[p.special]}</span>`:'';
+  const stats=keyStats(p).map(s=>`<div class="mini-stat"><span>${s.l}</span><b class="${q(s.v)}">${s.v}</b></div>`).join('');
+  return `<article class="card r-${p.rarity} ${p.special!=='none'?' '+p.special:''}" data-id="${esc(p.id)}" style="--q:${p.rarity==='purple'?'#b184ff':p.rarity==='gold'?'#ffcf4a':'#c7d2e5'}">
+    <div class="card-inner">
+      ${newCls}${ribbon}
+      <button class="card-fav ${fav}" data-fav="${esc(p.id)}" title="收藏">♥</button>
+      <div class="card-top"><div class="card-ovr"><small>OVR</small>${p.ovr}</div><div class="card-tags"><span class="qt ${p.rarity}">${RARITY[p.rarity]}</span>${p.special!=='none'?`<span class="qt ${p.special}">${SPECIAL[p.special]}</span>`:''}</div></div>
+      <div class="card-art">${portraitHTML(p)}</div>
+      <div class="card-name">${esc(p.name)}</div>
+      <div class="card-sub"><b>${esc(p.pos)}</b><span>${p.h}cm</span><span>${esc(p.hand)}</span></div>
+      <div class="card-mini">${stats}</div>
+      <div class="card-foot"><span><i>${p.badges.length}</i> 徽章</span><span><i>${p.hotzones.length}</i> 热区</span>${priceHTML(p,'cf-price')}</div>
+    </div>
+  </article>`;
+}
+function renderAll(){
+  const total=players.length;
+  const counts={purple:0,gold:0,silver:0,special:0,none:0,memory:0,moment:0};
+  players.forEach(p=>{counts[p.rarity]++;counts[p.special]++;});
+  $('#statTotal').textContent=total;
+  $('#statPurple').textContent=counts.purple;
+  $('#statGold').textContent=counts.gold;
+  $('#statSilver').textContent=counts.silver;
+  $('#statSpecial').textContent=counts.memory+counts.moment;
+  renderFeatured();
+  renderFilterGroups();
+  renderGrid();
+}
+function renderFeatured(){
+  const p=players[0];
+  if(!p){$('#featured').innerHTML='';return}
+  const q=p.rarity==='purple'?'#b184ff':p.rarity==='gold'?'#ffcf4a':'#c7d2e5';
+  $('#featured').innerHTML=`<div class="featured-card" data-id="${esc(p.id)}" style="--q:${q}">
+    <div class="featured-inner">
+      <span class="featured-label">FEATURED</span>
+      <div class="featured-art">${portraitHTML(p)}</div>
+      <div class="featured-name">${esc(p.name)}</div>
+      <div class="featured-meta"><span>${esc(p.pos)} · ${p.h}cm</span><span>${p.badges.length} 徽章 · ${p.hotzones.length} 热区</span>${priceHTML(p,'fm-price')}</div>
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-top:7px"><div><div class="featured-ovr">${p.ovr}</div><div style="font-size:7px;letter-spacing:2px;color:var(--dim2)">OVR</div></div><div class="featured-stats">${keyStats(p).map(s=>`<span>${s.l}<b class="${statClass(s.v)}">${s.v}</b></span>`).join('')}</div></div>
+    </div>
+  </div>`;
+  $('#featured .featured-card').addEventListener('click',()=>openDetail(p.id));
+}
+function chip(key,value,label,count,on,extra=''){
+  return `<button class="chip ${extra} ${on?'on':''}" data-fkey="${key}" data-fval="${esc(value)}">${esc(label)}${count!=null?`<small>${count}</small>`:''}</button>`;
+}
+function renderFilterGroups(){
+  const qc={all:players.length,purple:0,gold:0,silver:0};
+  const sc={all:players.length,none:0,memory:0,moment:0};
+  const pc={all:players.length,PG:0,SG:0,SF:0,PF:0,C:0};
+  const oc={all:players.length,'120':0,'110':0,'100':0,low:0};
+  const bc={all:players.length,'投射':0,'终结':0,'组织':0,'防守':0};
+  players.forEach(p=>{qc[p.rarity]++;sc[p.special]++;String(p.pos).split('|').forEach(x=>{if(pc[x]!=null)pc[x]++});if(p.ovr>=120)oc['120']++;else if(p.ovr>=110)oc['110']++;else if(p.ovr>=100)oc['100']++;else oc.low++;['投射','终结','组织','防守'].forEach(t=>{if(p.badges.some(b=>b.type===t))bc[t]++});});
+  const g=(label,key,items)=>`<div class="chip-group"><span class="chip-label">${label}</span>${items.map(([v,l,c,on])=>chip(key,v,l,c,on,null)).join('')}</div>`;
+  const html=[
+    g('品质','quality',[['all','全部',qc.all,F.quality==='all'],['purple','紫',qc.purple,F.quality==='purple'],['gold','金',qc.gold,F.quality==='gold'],['silver','银',qc.silver,F.quality==='silver']]),
+    g('特殊','special',[['all','全部',sc.all,F.special==='all'],['none','普通',sc.none,F.special==='none'],['memory','回忆',sc.memory,F.special==='memory'],['moment','时刻',sc.moment,F.special==='moment']]),
+    g('位置','pos',[['all','全部',pc.all,F.pos==='all'],['PG','PG',pc.PG,F.pos==='PG'],['SG','SG',pc.SG,F.pos==='SG'],['SF','SF',pc.SF,F.pos==='SF'],['PF','PF',pc.PF,F.pos==='PF'],['C','C',pc.C,F.pos==='C']]),
+    g('总评','ovr',[['all','全部',oc.all,F.ovr==='all'],['120','120+',oc['120'],F.ovr==='120'],['110','110-119',oc['110'],F.ovr==='110'],['100','100-109',oc['100'],F.ovr==='100'],['low','<100',oc.low,F.ovr==='low']]),
+    g('徽章','badgeType',[['all','全部',bc.all,F.badgeType==='all'],['投射','投射',bc['投射'],F.badgeType==='投射'],['终结','终结',bc['终结'],F.badgeType==='终结'],['组织','组织',bc['组织'],F.badgeType==='组织'],['防守','防守',bc['防守'],F.badgeType==='防守']]),
+    `<div class="chip-group"><span class="chip-label">收藏</span>${chip('fav','1','♥ 我的收藏',favorites.size,F.fav,'fav')}</div>`
+  ].join('');
+  $('#filterGroups').innerHTML=html;
+}
+function applyFilters(){
+  const q=F.search.trim().toLowerCase();
+  filtered=players.filter(p=>{
+    if(F.quality!=='all'&&p.rarity!==F.quality)return false;
+    if(F.special!=='all'&&p.special!==F.special)return false;
+    if(F.pos!=='all'&&!String(p.pos).split('|').includes(F.pos))return false;
+    if(F.ovr==='120'&&p.ovr<120)return false;
+    if(F.ovr==='110'&&(p.ovr<110||p.ovr>=120))return false;
+    if(F.ovr==='100'&&(p.ovr<100||p.ovr>=110))return false;
+    if(F.ovr==='low'&&p.ovr>=100)return false;
+    if(F.badgeType!=='all'&&!p.badges.some(b=>b.type===F.badgeType))return false;
+    if(F.fav&&!favorites.has(p.id))return false;
+    if(q){
+      const text=[p.name,p.pos,p.team,...p.badges.map(b=>b.name+' '+b.type),...p.hotzones.map(id=>HOT_MAP[id]?.label||'')].join(' ').toLowerCase();
+      if(!text.includes(q))return false;
+    }
+    return true;
+  });
+  const s=F.sort;
+  filtered.sort((a,b)=>{
+    if(s==='ovr-desc')return b.ovr-a.ovr||a.name.localeCompare(b.name,'zh');
+    if(s==='ovr-asc')return a.ovr-b.ovr||a.name.localeCompare(b.name,'zh');
+    if(s==='name')return a.name.localeCompare(b.name,'zh');
+    if(s==='newest')return b._index-a._index;
+    if(s==='quality')return (RARITY_ORDER[a.rarity]-RARITY_ORDER[b.rarity])||b.ovr-a.ovr;
+    return 0;
+  });
+}
+function renderGrid(){
+  applyFilters();
+  $('#resultCount').textContent=filtered.length+' / '+players.length+' 张';
+  $('#grid').innerHTML=filtered.map((p,i)=>cardHTML(p).replace('class="card ',`class="card reveal `)).join('');
+  $('#empty').hidden=filtered.length>0;
+  $$('#grid .card').forEach(el=>{
+    el.style.animationDelay=(Math.min(24,parseInt(el.dataset.id.length||'0',10)))+'ms';
+    el.addEventListener('click',e=>{
+      if(e.target.closest('[data-fav]'))return;
+      openDetail(el.dataset.id);
+    });
+  });
+  $$('#grid [data-fav]').forEach(btn=>btn.addEventListener('click',e=>{e.stopPropagation();toggleFav(btn.dataset.fav)}));
+  bindTilt();
+}
+function bindTilt(){
+  if(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches)return;
+  $$('#grid .card').forEach(card=>{
+    card.addEventListener('pointermove',e=>{
+      const r=card.getBoundingClientRect();
+      const px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5;
+      card.style.transform=`perspective(900px) rotateY(${px*7}deg) rotateX(${-py*7}deg) translateY(-2px)`;
+    });
+    card.addEventListener('pointerleave',()=>{card.style.transform=''});
+  });
+}
+function openDetail(id,push=true){
+  const p=players.find(x=>x.id===id);if(!p)return;
+  currentId=id;renderDetail(p);$('#detail').classList.add('on');document.body.style.overflow='hidden';
+  if(push)history.replaceState(null,'','#card='+encodeURIComponent(id));
+  $('#detail').scrollTop=0;
+}
+function closeDetail(){
+  $('#detail').classList.remove('on');document.body.style.overflow='';currentId=null;
+  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+}
+function detailCardHTML(p){
+  return `<div class="detail-card-inner" style="--q:${p.rarity==='purple'?'#b184ff':p.rarity==='gold'?'#ffcf4a':'#c7d2e5'}">
+    <div class="detail-art">${portraitHTML(p)}</div>
+    <div class="detail-name">${esc(p.name)}</div>
+    <div class="detail-sub"><span class="qt ${p.rarity}">${RARITY[p.rarity]}</span>${p.special!=='none'?`<span class="qt ${p.special}">${SPECIAL[p.special]}</span>`:''}<span>${esc(p.pos)}</span><span>${p.h}cm</span><div class="big" style="color:var(--q)">${p.ovr}</div></div>
+    <div class="detail-ovr-label">TOTAL OVR</div>
+    <div class="detail-meta"><div>位置<b>${esc(p.pos)}</b></div><div>身高 / 体重<b>${p.h}cm / ${p.weight??'—'}kg</b></div><div>惯用手<b>${esc(p.hand)}</b></div><div>球队<b>${esc(p.team||'—')}</b></div><div>徽章<b>${p.badges.length}</b></div><div>热区<b>${p.hotzones.length}</b></div><div class="meta-price"><span>${p.special==='moment'?'兑换价':'身价'}</span><b class="${priceLabel(p).kind}">${priceLabel(p).text}</b></div></div>
+    <button class="detail-fav ${favorites.has(p.id)?'on':''}" data-fav="${esc(p.id)}">${favorites.has(p.id)?'♥ 已收藏':'♡ 收藏这张卡'}</button>
+  </div>`;
+}
+function radarSVG(p){
+  const cx=125,cy=125,R=86,N=CORE.length;
+  const pt=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/N;const rr=R*clamp(v,0,130)/130;return [cx+Math.cos(a)*rr,cy+Math.sin(a)*rr]};
+  const rings=[0.25,0.5,0.75,1].map(f=>{
+    const pts=CORE.map((_,i)=>{const a=-Math.PI/2+i*2*Math.PI/N;return `${(cx+Math.cos(a)*R*f).toFixed(1)},${(cy+Math.sin(a)*R*f).toFixed(1)}`}).join(' ');
+    return `<polygon points="${pts}" fill="none" stroke="rgba(120,160,230,.13)" stroke-width="1"/>`;
+  }).join('');
+  const axes=CORE.map((_,i)=>{const a=-Math.PI/2+i*2*Math.PI/N;return `<line x1="${cx}" y1="${cy}" x2="${(cx+Math.cos(a)*R).toFixed(1)}" y2="${(cy+Math.sin(a)*R).toFixed(1)}" stroke="rgba(120,160,230,.12)" stroke-width="1"/>`}).join('');
+  const pts=CORE.map(([k],i)=>pt(i,p.r[k]||0).map(n=>n.toFixed(1)).join(',')).join(' ');
+  const labels=CORE.map(([k,l],i)=>{const a=-Math.PI/2+i*2*Math.PI/N;const x=cx+Math.cos(a)*(R+17),y=cy+Math.sin(a)*(R+17);const anchor=Math.abs(Math.cos(a))<.25?'middle':Math.cos(a)>0?'start':'end';return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${anchor}" class="radar-label">${l}</text><text x="${x.toFixed(1)}" y="${(y+10).toFixed(1)}" text-anchor="${anchor}" class="radar-val">${p.r[k]||0}</text>`}).join('');
+  const color=p.rarity==='purple'?'#b184ff':p.rarity==='gold'?'#ffcf4a':'#c7d2e5';
+  return `<svg class="radar-svg" viewBox="0 0 250 250">${rings}${axes}<polygon points="${pts}" fill="${color}22" stroke="${color}" stroke-width="1.6" stroke-linejoin="round" filter="drop-shadow(0 0 6px ${color}66)"/>${CORE.map(([k],i)=>{const [x,y]=pt(i,p.r[k]||0);return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.2" fill="${color}"/>`}).join('')}${labels}</svg>`;
+}
+function attrRowsHTML(p){
+  return ATTR_GROUPS.map(g=>`<div class="attr-group"><h4>${g.title}</h4><div class="attr-grid">${g.items.map(([k,l])=>{const v=p.r[k]??80;return `<div class="attr-row"><span>${l}</span><div class="bar"><i style="width:${clamp(v,0,130)/130*100}%;color:${fade(v)}"></i></div><b class="${statClass(v)}">${v}</b></div>`}).join('')}</div></div>`).join('');
+}
+function badgeHTML(p){
+  if(!p.badges.length)return '<div class="badge-empty">这张卡还没有配置徽章。</div>';
+  const groups={};
+  p.badges.forEach(b=>{(groups[b.type||'未分类']??=[]).push(b)});
+  return `<div class="badge-groups">${Object.entries(groups).map(([type,arr])=>`<div><div class="badge-group-title">${esc(type)} · ${arr.length}</div><div class="badge-list">${arr.map(b=>`<span class="bchip"><span class="tier tier-${esc(b.tier)}">${TIERS[b.tier]||'铜'}</span>${esc(b.name)}</span>`).join('')}</div></div>`).join('')}</div>`;
+}
+function miniCourt(p){
+  const set=new Set(p.hotzones||[]);
+  const outer=OUTER.map(z=>{
+    const cx=250,cy=45,R=900,pts=[];const step=z.a0>z.a1?-4:4;
+    for(let a=z.a0;step<0?a>=z.a1:a<=z.a1;a+=step){const r=a*Math.PI/180;pts.push(`${(cx+R*Math.cos(r)).toFixed(1)},${(cy+R*Math.sin(r)).toFixed(1)}`)}
+    return `<path d="M ${cx} ${cy} L ${pts.join(' L ')} Z" fill="${set.has(z.id)?'rgba(255,207,74,.62)':'rgba(255,255,255,.035)'}" stroke="rgba(255,255,255,.18)" stroke-width=".8"/>`;
+  }).join('');
+  const inner=INNER.map(z=>{
+    const x=20+z.ci*(460/7),y=z.ri===0?0:180,w=460/7,h=180;
+    return `<rect x="${x.toFixed(2)}" y="${y}" width="${w.toFixed(2)}" height="${h}" fill="${set.has(z.id)?'rgba(255,207,74,.62)':'#0a1524'}" stroke="rgba(255,255,255,.18)" stroke-width=".8"/>`;
+  }).join('');
+  return `<svg viewBox="0 0 500 470" style="width:100%;display:block;background:#070d19"><defs><clipPath id="courtClip"><rect x="10" y="0" width="480" height="470"/></clipPath><clipPath id="arcClip"><ellipse cx="250" cy="45" rx="210" ry="300"/></clipPath></defs><rect width="500" height="470" fill="#070d19"/><g clip-path="url(#courtClip)">${outer}</g><g clip-path="url(#arcClip)">${inner}</g><g fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.1"><rect x="10" y="0" width="480" height="470"/><rect x="155" y="0" width="190" height="190"/><circle cx="250" cy="190" r="60"/><ellipse cx="250" cy="45" rx="210" ry="300"/><line x1="10" y1="460" x2="490" y2="460"/><ellipse cx="250" cy="45" rx="22" ry="7" stroke="#ff6a2a" stroke-width="2" fill="rgba(255,106,42,.25)"/></g></svg>`;
+}
+function hotLabels(p){return p.hotzones.map(id=>HOT_MAP[id]?.label).filter(Boolean)}
+function renderDetail(p){
+  $('#detailCard').innerHTML=detailCardHTML(p);
+  const labels=hotLabels(p);
+  $('#detailBody').innerHTML=`
+    <div class="detail-body-head"><div><h3>${esc(p.name)} · 完整卡面</h3><div class="sub">${esc(p.pos)} · ${p.h}cm · ${RARITY[p.rarity]}卡${p.special!=='none'?' · '+SPECIAL[p.special]:''}</div></div><div class="legend"><span><i class="l1"></i>&lt;80</span><span><i class="l2"></i>80–109</span><span><i class="l3"></i>≥110</span></div></div>
+    <div class="detail-top">
+      <div class="panel" style="margin:0"><div class="panel-title">核心雷达 <span>8 项</span></div><div class="radar-wrap">${radarSVG(p)}</div></div>
+      <div class="panel" style="margin:0"><div class="panel-title">卡面信息 <span>CARD INFO</span></div><div class="radar-legend"><div>品质<b class="rq">${RARITY[p.rarity]}</b></div><div>特殊身份<b>${SPECIAL[p.special]}</b></div><div>位置 / 身高<b>${esc(p.pos)} / ${p.h}cm</b></div><div>徽章 / 热区<b>${p.badges.length} / ${p.hotzones.length}</b></div><div>${p.special==='moment'?'兑换价':'身价'}<b class="rq ${priceLabel(p).kind}">${priceLabel(p).text}</b></div></div></div>
+    </div>
+    <div class="panel"><div class="panel-title">完整数值 <span>36 项</span></div><div class="attr-groups">${attrRowsHTML(p)}</div></div>
+    <div class="panel"><div class="panel-title">徽章 <span>${p.badges.length} 枚</span></div>${badgeHTML(p)}</div>
+    <div class="panel"><div class="panel-title">热区 <span>${labels.length} 个</span></div><div class="hot-layout"><div class="mini-court">${miniCourt(p)}</div><div class="hot-list">${labels.length?labels.map(l=>`<span>${esc(l)}</span>`).join(''):'<div class="hot-empty">这张卡没有配置热区。</div>'}</div></div></div>
+    <div class="panel" style="margin-bottom:0"><div class="panel-title">操作 <span>READ ONLY</span></div><button class="detail-fav ${favorites.has(p.id)?'on':''}" data-fav="${esc(p.id)}">${favorites.has(p.id)?'♥ 已收藏':'♡ 收藏这张卡'}</button></div>`;
+  $$('#detailCard [data-fav],#detailBody [data-fav]').forEach(btn=>btn.addEventListener('click',e=>{e.stopPropagation();toggleFav(btn.dataset.fav)}));
+}
+function toggleFav(id){
+  if(favorites.has(id))favorites.delete(id);else favorites.add(id);
+  saveJSON(FAV_KEY,[...favorites]);
+  showToast(favorites.has(id)?'已加入收藏':'已取消收藏');
+  renderFilterGroups();renderGrid();
+  if(currentId===id){const p=players.find(x=>x.id===id);if(p)renderDetail(p)}
+}
+function moveDetail(dir){
+  if(!currentId)return;const list=filtered.length?filtered:players;
+  let i=list.findIndex(p=>p.id===currentId);if(i<0)i=0;
+  const next=list[(i+dir+list.length)%list.length];if(next)openDetail(next.id);
+}
+function randomCard(){
+  if(!players.length)return;const p=players[Math.floor(Math.random()*players.length)];openDetail(p.id);
+}
+function bind(){
+  $('#search').addEventListener('input',e=>{F.search=e.target.value;renderGrid()});
+  $('#sort').addEventListener('change',e=>{F.sort=e.target.value;renderGrid()});
+  $('#resetFilter').addEventListener('click',()=>{Object.assign(F,{quality:'all',special:'all',pos:'all',ovr:'all',badgeType:'all',fav:false,search:'',sort:'ovr-desc'});$('#search').value='';$('#sort').value='ovr-desc';renderFilterGroups();renderGrid()});
+  $('#refreshBtn').addEventListener('click',()=>loadDB(true));
+  $('#randomBtn').addEventListener('click',randomCard);
+  $('#closeDetail').addEventListener('click',closeDetail);
+  $('#detail').addEventListener('click',e=>{if(e.target.id==='detail')closeDetail()});
+  $('#prevCard').addEventListener('click',()=>moveDetail(-1));
+  $('#nextCard').addEventListener('click',()=>moveDetail(1));
+  $('#featured').addEventListener('click',e=>{const el=e.target.closest('[data-id]');if(el)openDetail(el.dataset.id)});
+  $('#filterGroups').addEventListener('click',e=>{
+    const b=e.target.closest('[data-fkey]');if(!b)return;
+    const k=b.dataset.fkey,v=b.dataset.fval;
+    if(k==='fav')F.fav=!F.fav;else F[k]=v;
+    renderFilterGroups();renderGrid();
+  });
+  document.addEventListener('keydown',e=>{
+    if(!$('#detail').classList.contains('on'))return;
+    if(e.key==='Escape')closeDetail();
+    else if(e.key==='ArrowLeft')moveDetail(-1);
+    else if(e.key==='ArrowRight')moveDetail(1);
+  });
+  window.addEventListener('storage',e=>{if(e.key===DB_KEY)loadDB(false)});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadDB(false)});
+  window.addEventListener('focus',()=>loadDB(false));
+}
+function initStars(){
+  const c=$('#stars'),ctx=c.getContext('2d');let w,h,stars=[];
+  const resize=()=>{w=c.width=innerWidth*devicePixelRatio;h=c.height=innerHeight*devicePixelRatio;c.style.width=innerWidth+'px';c.style.height=innerHeight+'px';stars=Array.from({length:Math.min(180,Math.floor(innerWidth*innerHeight/9000))},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.4+.3,a:Math.random()*.5+.2,s:Math.random()*.15+.02,p:Math.random()*Math.PI*2}))};
+  resize();window.addEventListener('resize',resize);
+  const tick=()=>{ctx.clearRect(0,0,w,h);for(const s of stars){s.p+=.008;const a=s.a*(.6+.4*Math.sin(s.p));ctx.globalAlpha=a;ctx.fillStyle=s.r>1.2?'#cdb9ff':'#dce9ff';ctx.beginPath();ctx.arc(s.x,s.y,s.r*devicePixelRatio,0,Math.PI*2);ctx.fill();s.y+=s.s*devicePixelRatio;if(s.y>h)s.y=0}ctx.globalAlpha=1;requestAnimationFrame(tick)};
+  tick();
+}
+window.addEventListener('error',e=>{const t=$('#syncText');if(t&&/连接|正在/.test(t.textContent))t.textContent='页面报错 · 刷新';});
+window.addEventListener('unhandledrejection',e=>{const t=$('#syncText');if(t&&/连接|正在/.test(t.textContent))t.textContent='加载报错 · 刷新';});
+async function boot(){
+  bind();initStars();
+  await loadDB(false);
+  if(location.hash.startsWith('#card=')){
+    const id=decodeURIComponent(location.hash.slice(6));if(players.find(p=>p.id===id))openDetail(id,false);
+  }
+  setInterval(()=>loadDB(false),5000);
+}
+boot();
+})();
+</script>
+</body>
+</html>

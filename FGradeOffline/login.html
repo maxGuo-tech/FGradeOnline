@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>F GRADE · 登录</title>
+<style>
+  :root{--bg:#05080f;--ink:#eaf1fb;--dim:#7f93aa;--gold:#f0b429;--blue:#2f6bd8;--line:rgba(120,170,255,.18)}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:radial-gradient(1100px 650px at 25% -10%,rgba(47,107,216,.24),transparent 60%),
+               radial-gradient(900px 600px at 85% 110%,rgba(155,109,255,.18),transparent 60%),var(--bg);
+    color:var(--ink);display:flex;align-items:center;justify-content:center;padding:24px;min-height:100vh;
+    font-family:"PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+  }
+  .wrap{width:100%;max-width:420px}
+  .brand{text-align:center;margin-bottom:24px}
+  .mark{width:70px;height:70px;margin:0 auto 14px;border-radius:19px;display:grid;place-items:center;
+    background:linear-gradient(140deg,#1a2b4a,#0a1120);border:1px solid rgba(240,180,41,.45);
+    box-shadow:0 0 40px rgba(240,180,41,.22);font:italic 900 32px/1 Georgia,serif;color:var(--gold)}
+  .brand h1{font-size:24px;letter-spacing:6px;font-weight:800}
+  .brand h1 span{color:var(--gold)}
+  .brand p{margin-top:6px;font-size:11px;color:var(--dim);letter-spacing:2px}
+  .card{background:linear-gradient(180deg,rgba(14,22,38,.92),rgba(7,11,20,.94));border:1px solid var(--line);
+    border-radius:18px;padding:22px 20px 20px;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+  .tabs{display:flex;gap:6px;margin-bottom:18px;background:rgba(0,0,0,.3);padding:4px;border-radius:11px}
+  .tab{flex:1;height:38px;border:0;border-radius:8px;background:transparent;color:var(--dim);font-size:14px;font-weight:700;cursor:pointer}
+  .tab.on{background:linear-gradient(180deg,rgba(47,107,216,.9),rgba(37,86,180,.9));color:#fff;box-shadow:0 4px 14px rgba(47,107,216,.35)}
+  .row{margin-bottom:12px}
+  .row label{display:block;font-size:11px;color:var(--dim);margin-bottom:6px;letter-spacing:.5px}
+  .row input{width:100%;height:46px;border-radius:11px;border:1px solid var(--line);background:rgba(0,0,0,.38);
+    color:#fff;padding:0 14px;font-size:15px;outline:none}
+  .row input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(47,107,216,.2)}
+  .row input::placeholder{color:#4c5a6b}
+  .btn{display:flex;align-items:center;justify-content:center;width:100%;height:50px;border:0;border-radius:12px;
+    cursor:pointer;font-size:15px;font-weight:800;letter-spacing:1px;
+    background:linear-gradient(180deg,#f5c451,#d99a22);color:#2a1600;box-shadow:0 10px 26px rgba(240,180,41,.3)}
+  .btn:active{transform:scale(.985)}
+  .btn[disabled]{opacity:.5;cursor:not-allowed;box-shadow:none}
+  .msg{display:none;margin-bottom:14px;padding:10px 12px;border-radius:9px;font-size:12px;line-height:1.6}
+  .msg.err{display:block;background:rgba(224,58,47,.12);border:1px solid rgba(224,58,47,.4);color:#ff9d92}
+  .msg.ok{display:block;background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.35);color:#7ee2a8}
+  .hint{margin-top:14px;font-size:11px;color:#5d6c7f;text-align:center;line-height:1.8}
+  .hidden{display:none !important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><div class="mark">F</div><h1>巅峰<span>对决</span></h1><p>F GRADE · BASKETBALL</p></div>
+  <div class="card">
+    <div class="tabs">
+      <button class="tab on" id="tabLogin" type="button">登录</button>
+      <button class="tab" id="tabReg" type="button">注册</button>
+    </div>
+    <div class="msg" id="msg"></div>
+    <form id="form" autocomplete="on">
+      <div class="row"><label>邮箱</label><input id="email" type="email" placeholder="you@example.com" autocomplete="username"></div>
+      <div class="row"><label>密码</label><input id="password" type="password" maxlength="64" placeholder="至少 6 位" autocomplete="current-password"></div>
+      <div class="row hidden" id="nickRow"><label>昵称（可选）</label><input id="nickname" type="text" maxlength="16" placeholder="不填则自动生成"></div>
+      <button class="btn" id="submit" type="submit">进入游戏</button>
+    </form>
+    <div class="hint">登录后存档保存在云端，换设备、清缓存都不会丢</div>
+  </div>
+</div>
+
+<script src="supabase.min.js"></script>
+<script src="supabase-config.js"></script>
+<script>
+(function () {
+  var mode = 'login';
+  var $ = function (id) { return document.getElementById(id); };
+  var msg = $('msg');
+  function show(t, k) { msg.className = 'msg ' + (k || 'err'); msg.textContent = t; }
+  function hide() { msg.className = 'msg'; }
+
+  var okCfg = window.SUPABASE_URL && window.SUPABASE_URL.indexOf('YOUR-PROJECT') === -1;
+  if (!okCfg) {
+    show('尚未配置 Supabase。请打开 supabase-config.js 填入你的 Project URL 和 anon key。');
+    $('submit').disabled = true;
+    return;
+  }
+  var sb = supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+
+  /* 已登录直接进 */
+  sb.auth.getSession().then(function (r) {
+    if (r.data.session) location.href = 'index.html';
+  });
+
+  function setMode(m) {
+    mode = m;
+    var isReg = m === 'reg';
+    $('tabLogin').classList.toggle('on', !isReg);
+    $('tabReg').classList.toggle('on', isReg);
+    $('nickRow').classList.toggle('hidden', !isReg);
+    $('submit').textContent = isReg ? '注册并进入' : '进入游戏';
+    hide();
+  }
+  $('tabLogin').onclick = function () { setMode('login'); };
+  $('tabReg').onclick = function () { setMode('reg'); };
+  if (new URLSearchParams(location.search).get('mode') === 'reg') setMode('reg');
+
+  $('form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var email = ($('email').value || '').trim();
+    var password = $('password').value || '';
+    var nickname = ($('nickname').value || '').trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return show('请输入正确的邮箱');
+    if (password.length < 6) return show('密码至少 6 位');
+    var btn = $('submit');
+    btn.disabled = true;
+    btn.textContent = mode === 'reg' ? '注册中…' : '登录中…';
+
+    var p = mode === 'reg'
+      ? sb.auth.signUp({ email: email, password: password, options: { data: { nickname: nickname } } })
+      : sb.auth.signInWithPassword({ email: email, password: password });
+
+    p.then(function (r) {
+      if (r.error) throw new Error(r.error.message);
+      if (mode === 'reg' && !r.data.session) {
+        /* 开启了邮箱确认 */
+        show('注册成功！请去邮箱点击确认链接后再登录。', 'ok');
+        btn.disabled = false; btn.textContent = '注册并进入';
+        return;
+      }
+      location.href = 'onboarding.html';
+    }).catch(function (err) {
+      show(friendly(err.message));
+      btn.disabled = false;
+      btn.textContent = mode === 'reg' ? '注册并进入' : '进入游戏';
+    });
+  });
+
+  function friendly(m) {
+    m = m || '';
+    if (m.indexOf('Invalid login credentials') >= 0) return '邮箱或密码错误';
+    if (m.indexOf('already registered') >= 0 || m.indexOf('already been registered') >= 0) return '该邮箱已注册，请直接登录';
+    if (m.indexOf('Password should be at least') >= 0) return '密码至少 6 位';
+    if (m.indexOf('rate limit') >= 0 || m.indexOf('For security') >= 0) return '操作太频繁，请稍后再试';
+    if (m.indexOf('fetch') >= 0 || m.indexOf('network') >= 0) return '网络错误，请检查网络或配置';
+    return m;
+  }
+})();
+</script>
+</body>
+</html>

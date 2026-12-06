@@ -23,6 +23,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: 配置 Pages（首次会自动启用）
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
       - name: 上传游戏文件（FGradeOffline 作为站点根目录）
         uses: actions/upload-pages-artifact@v3
         with:

@@ -1,0 +1,142 @@
+/* ============================================================
+   F GRADE · 手机适配补丁（必须最后加载）
+   解决 theme2.css（底部导航布局）与 style.css（旧侧边栏规则）冲突
+   ============================================================ */
+
+@media (max-width: 900px) {
+
+  /* ---------- 1. 内容区：让开绝对定位的顶栏 ---------- */
+  .view {
+    padding: 64px 13px 16px !important;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* ---------- 2. 顶栏压缩 ---------- */
+  .topbar {
+    height: 56px !important;
+    padding: 0 10px !important;
+  }
+  .page-head h1 { font-size: 15px !important; }
+  .page-head .eyebrow { font-size: 7px !important; letter-spacing: 1.4px !important; }
+  .top-left { gap: 8px !important; }
+  .top-right { gap: 5px !important; }
+
+  /* 货币胶囊缩小，多的隐藏 */
+  .currencies { gap: 4px !important; }
+  .cur {
+    height: 30px !important;
+    padding: 0 8px 0 4px !important;
+    gap: 4px !important;
+  }
+  .cur-body b { font-size: 11px !important; }
+  .cur-body small { display: none !important; }
+  .cur-mark { width: 18px !important; height: 18px !important; font-size: 9px !important; }
+
+  /* ---------- 3. 底部导航：撤销被推走的旧规则 ---------- */
+  .sidebar {
+    transform: none !important;
+    height: 64px !important;
+    min-height: 64px !important;
+    flex: 0 0 64px !important;
+    padding: 0 2px env(safe-area-inset-bottom, 0px) !important;
+    gap: 0 !important;
+    z-index: 35 !important;
+  }
+  .sidebar.open {
+    transform: none !important;
+    box-shadow: none !important;
+  }
+
+  /* 10 个导航项放不下 → 横向滑动 */
+  .nav {
+    flex: 1 1 auto !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: none !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .nav::-webkit-scrollbar { display: none; }
+
+  .nav-item {
+    flex: 0 0 62px !important;
+    width: 62px !important;
+    height: 56px !important;
+    font-size: 9px !important;
+    letter-spacing: 0 !important;
+    gap: 4px !important;
+    padding: 0 !important;
+  }
+  .nav-item .ico { font-size: 15px !important; }
+  .nav-badge { top: 3px !important; right: 6px !important; }
+
+  /* 版本号 / 测试工具，手机上别跟导航抢地方 */
+  .side-foot { display: none !important; }
+  .brand { display: none !important; }
+
+  /* ---------- 4. 所有多列网格 → 手机单列/两列 ---------- */
+  .home-hero,
+  .gacha-banner,
+  .gacha-layout,
+  .home-grid,
+  .detail-grid,
+  .pd-hero,
+  .stat-groups,
+  .split-2,
+  .memory-choice,
+  .shop-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .home-hero { padding: 18px !important; min-height: 0 !important; }
+  .home-hero .hero-copy h2 { font-size: 28px !important; }
+  .hero-pack, .gacha-banner .gb-pack { display: none !important; }
+
+  .shortcuts { grid-template-columns: repeat(3, minmax(0,1fr)) !important; gap: 7px !important; }
+  .result-grid { grid-template-columns: repeat(2, minmax(0,1fr)) !important; }
+  .result-grid.single { grid-template-columns: minmax(0,1fr) !important; }
+  .player-grid { grid-template-columns: repeat(2, minmax(0,1fr)) !important; gap: 7px !important; }
+  .pd-meta { grid-template-columns: repeat(2, minmax(0,1fr)) !important; }
+  .activity-grid { grid-template-columns: repeat(2, minmax(0,1fr)) !important; }
+  .modal .stat-grid { grid-template-columns: repeat(2, minmax(0,1fr)) !important; }
+
+  /* 表格类：横向滚动，别硬挤 */
+  .market-table,
+  .rank-table {
+    display: block !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* ---------- 5. 兜底：不许横向溢出 ---------- */
+  html, body {
+    overflow-x: hidden !important;
+    max-width: 100% !important;
+  }
+  .view, .main, .app {
+    max-width: 100vw !important;
+  }
+
+  /* 弹窗在小屏铺满 */
+  .modal {
+    margin: 2dvh auto !important;
+    max-height: 96dvh !important;
+    width: calc(100% - 20px) !important;
+  }
+}
+
+/* 超小屏再收一档 */
+@media (max-width: 400px) {
+  .nav-item { flex: 0 0 56px !important; width: 56px !important; font-size: 8.5px !important; }
+  .page-head h1 { font-size: 14px !important; }
+  .currencies .cur:nth-child(n+3) { display: none !important; }
+  .home-hero .hero-copy h2 { font-size: 24px !important; }
+}

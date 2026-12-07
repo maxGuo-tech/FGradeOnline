@@ -140,3 +140,189 @@
   .currencies .cur:nth-child(n+3) { display: none !important; }
   .home-hero .hero-copy h2 { font-size: 24px !important; }
 }
+
+/* ============================================================
+   活动页（.evx）手机重排
+   桌面是三栏 + 绝对定位舞台，手机上改成纵向流式
+   ============================================================ */
+@media (max-width: 900px) {
+  .evx {
+    top: 56px !important;
+    bottom: 64px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    grid-template-columns: none !important;
+    overflow: hidden !important;
+  }
+
+  /* 返回按钮 */
+  .evx-back {
+    position: static !important;
+    align-self: flex-start !important;
+    margin: 6px 10px !important;
+    height: 28px !important;
+    padding: 0 10px 0 6px !important;
+    font-size: 12px !important;
+    letter-spacing: .5px !important;
+    flex: 0 0 auto !important;
+  }
+
+  /* 左侧主题栏 → 横向滑动条 */
+  .evx-rail {
+    flex: 0 0 auto !important;
+    flex-direction: row !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    padding: 4px 6px !important;
+    gap: 5px !important;
+    border-right: 0 !important;
+    border-bottom: 1px solid rgba(255,255,255,.08) !important;
+    scrollbar-width: none;
+  }
+  .evx-rail::-webkit-scrollbar { display: none; }
+  .evx-major {
+    flex: 0 0 auto !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 5px !important;
+    padding: 6px 10px !important;
+    border-radius: 5px !important;
+    background: rgba(255,255,255,.04) !important;
+    white-space: nowrap;
+  }
+  .evx-major b { font-size: 11px !important; }
+  .evx-major i { font-size: 13px !important; }
+
+  /* 中间副标题栏 → 横向 tab 条 */
+  .evx-side {
+    flex: 0 0 auto !important;
+    flex-direction: row !important;
+    padding: 5px 6px !important;
+    border-right: 0 !important;
+    border-bottom: 1px solid rgba(255,255,255,.06) !important;
+  }
+  .evx-themehead, .evx-sidefoot { display: none !important; }
+  .evx-sublist {
+    flex-direction: row !important;
+    overflow-x: auto !important;
+    gap: 5px !important;
+    padding: 0 !important;
+    scrollbar-width: none;
+  }
+  .evx-sublist::-webkit-scrollbar { display: none; }
+  .evx-subitem {
+    flex: 0 0 auto !important;
+    padding: 7px 11px !important;
+    font-size: 12px !important;
+    border-bottom: 0 !important;
+    border-radius: 5px !important;
+    background: rgba(255,255,255,.05) !important;
+    white-space: nowrap;
+  }
+  .evx-subitem.on {
+    background: rgba(63,216,255,.18) !important;
+    color: #fff !important;
+  }
+
+  /* 主舞台 → 纵向可滚动 */
+  .evx-stage {
+    flex: 1 1 auto !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    padding: 10px 12px 18px !important;
+    -webkit-overflow-scrolling: touch;
+  }
+  .evx-art, .evx-ghost { display: none !important; }
+
+  .evx-titlebox {
+    position: static !important;
+    max-width: none !important;
+    margin: 0 0 8px !important;
+  }
+  .evx-titlebox h1 {
+    font-size: 25px !important;
+    letter-spacing: 1px !important;
+    gap: 8px !important;
+  }
+  .evx-titlebox p {
+    font-size: 12px !important;
+    line-height: 1.55 !important;
+    margin-top: 6px !important;
+  }
+
+  .evx-timer, .evx-featuretag {
+    position: static !important;
+    display: inline-block !important;
+    margin: 0 0 10px !important;
+    font-size: 11px !important;
+    padding: 5px 9px !important;
+  }
+
+  .evx-hero {
+    position: static !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 10px !important;
+    margin: 4px 0 10px !important;
+  }
+  .evx-cardwrap {
+    width: 148px !important;
+    transform: none !important;
+    margin: 0 auto !important;
+  }
+  .evx-playtip { display: none !important; }
+
+  .evx-actions {
+    position: static !important;
+    translate: none !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    gap: 10px !important;
+  }
+  .evx-sidebtn { font-size: 10px !important; }
+  .evx-sb-ico { font-size: 17px !important; }
+
+  .evx-bottom {
+    position: static !important;
+    translate: none !important;
+    justify-content: center !important;
+    flex-wrap: wrap !important;
+    margin: 6px 0 10px !important;
+    gap: 8px !important;
+  }
+
+  .evx-cta {
+    position: static !important;
+    translate: none !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+    margin-bottom: 12px !important;
+  }
+  .evx-btn {
+    min-width: 0 !important;
+    width: 100% !important;
+    height: 48px !important;
+    font-size: 15px !important;
+  }
+
+  .evx-panel {
+    position: static !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    background: none !important;
+  }
+  .evx-panel-in { max-width: none !important; }
+  .evx-panel .activity-grid { grid-template-columns: 1fr !important; }
+  .evx-panel .activity-card { min-height: 0 !important; }
+}
+
+/* 小字可读性微调（手机） */
+@media (max-width: 900px) {
+  .album-no { font-size: 10px !important; padding: 3px 6px !important; }
+  .hero-feature-label, .ec-tag { font-size: 9.5px !important; }
+  .evx-chip, .evx-pity { font-size: 11px !important; }
+}
